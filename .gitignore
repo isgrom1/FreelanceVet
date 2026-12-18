@@ -11,3 +11,5 @@ e2e/.artifacts/
 .env.*
 !.env.example
 *.local
+capturas-demo/
+e2e/zz-demo-shots.spec.ts

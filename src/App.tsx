@@ -68,6 +68,12 @@ import { AboutPage } from '@/features/settings/AboutPage';
 import { AuditLogPage } from '@/features/audit/AuditLogPage';
 import { HelpPage } from '@/features/more/HelpPage';
 import { WhatsNew } from '@/features/more/WhatsNew';
+import { ClinicsList } from '@/features/clinics/ClinicsList';
+import { ClinicForm } from '@/features/clinics/ClinicForm';
+import { ClinicDetail } from '@/features/clinics/ClinicDetail';
+import { DayPlanPage } from '@/features/routes/DayPlanPage';
+import { VisitForm } from '@/features/routes/VisitForm';
+import { HomeSettings } from '@/features/settings/HomeSettings';
 
 export function App() {
   const status = useDataStore((s) => s.status);
@@ -191,6 +197,14 @@ function AppShell() {
         <Route path="/agenda/nueva" element={<AppointmentForm />} />
         <Route path="/agenda/:id" element={<AppointmentDetail />} />
         <Route path="/agenda/:id/editar" element={<AppointmentForm />} />
+        <Route path="/clinicas" element={<ClinicsList />} />
+        <Route path="/clinicas/nueva" element={<ClinicForm />} />
+        <Route path="/clinicas/:id" element={<ClinicDetail />} />
+        <Route path="/clinicas/:id/editar" element={<ClinicForm />} />
+        <Route path="/ruta" element={<DayPlanPage />} />
+        <Route path="/ruta/visita/nueva" element={<VisitForm />} />
+        <Route path="/ruta/visita/:id" element={<VisitForm />} />
+        <Route path="/ajustes/domicilio" element={<HomeSettings />} />
         <Route path="/pacientes" element={<PatientsList />} />
         <Route path="/pacientes/nuevo" element={<PatientForm />} />
         <Route path="/pacientes/:id" element={<PatientDetail />} />

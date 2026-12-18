@@ -17,9 +17,9 @@ const BASE_PATH = process.env.BASE_PATH || '/';
 
 /**
  * Política de seguridad de contenidos (CSP) aplicada solo a la compilación de producción.
- * La app no realiza solicitudes a servidores externos: todo se procesa en el dispositivo. Única excepción opcional:
- * la lectura de fotos o PDF de informes con Claude (api.anthropic.com), que solo funciona si la profesional la activa
- * con su propia clave.
+ * Los datos se procesan en el dispositivo. Excepciones: la lectura opcional de informes con Claude (api.anthropic.com),
+ * con la clave propia de la profesional, y el mapa de OpenStreetMap (mosaicos del mapa y búsqueda de direcciones de
+ * clínicas y del domicilio).
  */
 /** Reemplaza %APP_NAME% en index.html (título y nombre para la pantalla de inicio del iPhone). */
 function appNameInHtml(): Plugin {
@@ -32,11 +32,13 @@ function contentSecurityPolicy(): Plugin {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    "img-src 'self' blob: data: https://tile.openstreetmap.org",
     "font-src 'self'",
     // Única conexión externa: la lectura opcional de informes con Claude (desactivada hasta que la profesional
     // ingresa su propia clave; autorizada por Isaac el 18-10-2026).
-    "connect-src 'self' blob: data: https://api.anthropic.com",
+    // Mapa y rutas (autorizado por Isaac el 18-12-2026): búsqueda de direcciones de clínicas y del domicilio en
+    // OpenStreetMap (Nominatim). Nunca se envían datos de pacientes ni tutores.
+    "connect-src 'self' blob: data: https://api.anthropic.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "frame-src 'self' blob:",

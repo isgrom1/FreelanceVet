@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, ChevronLeft, House, Menu, PawPrint, Stethoscope, WifiOff } from 'lucide-react';
+import { Building2, ChevronLeft, House, Menu, PawPrint, Stethoscope, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useOnline } from '@/lib/useOnline';
 import { useUiState } from '@/lib/uiState';
@@ -76,7 +76,7 @@ export function StickyActions({ children }: { children: ReactNode }) {
 
 const TABS = [
   { to: '/', label: 'Inicio', icon: House, end: true },
-  { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/clinicas', label: 'Clínicas', icon: Building2 },
   { to: '/pacientes', label: 'Pacientes', icon: PawPrint },
   { to: '/consulta', label: 'Consulta', icon: Stethoscope, primary: true, aria: 'Nueva consulta' },
   { to: '/mas', label: 'Más', icon: Menu },

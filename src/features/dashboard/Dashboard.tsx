@@ -16,6 +16,7 @@ import { chargeBalance } from '@/features/finance/calc';
 import { inventoryAlerts } from '@/features/inventory/stock';
 import { PatientAvatar } from '@/features/attachments/AttachmentViews';
 import { capitalizeFirst } from '@/lib/text';
+import { ClinicsSummary, TodayRoute } from './ClinicWidgets';
 
 export function Dashboard() {
   const tables = useTables();
@@ -59,11 +60,11 @@ export function Dashboard() {
   const firstName = profile?.fullName?.replace(/^(dra?\.?|dr\.?)\s+/i, '').split(' ')[0];
 
   const render: Record<DashboardSectionKey, ReactNode> = {
-    today: (
-      <Section key="today" title={`Visitas de hoy (${data.todays.length})`} action={<Link to="/agenda" className="text-sm font-semibold text-brand-700">Agenda</Link>}>
-        {data.todays.length === 0 ? (
-          <p className="px-1 text-sm text-ink-500">No hay visitas agendadas para hoy.</p>
-        ) : (
+    route: <TodayRoute key="route" />,
+    clinics: <ClinicsSummary key="clinics" />,
+    today: data.todays.length === 0 ? null : (
+      <Section key="today" title={`Citas de hoy (${data.todays.length})`} action={<Link to="/agenda" className="text-sm font-semibold text-brand-700">Agenda</Link>}>
+        {data.todays.length === 0 ? null : (
           <List>
             {data.todays.map((a) => (
               <ListRow

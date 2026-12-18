@@ -32,6 +32,8 @@ import { AttachmentGrid, AttachmentPicker, PatientAvatar } from '@/features/atta
 import { controlsDue, examsToReview, openTasks, preventiveDue } from '@/features/reminders/derive';
 import { AlertsPanel } from './AlertsPanel';
 import { WeightSheet } from './WeightSheet';
+import { clinicsOfPatient } from '@/features/clinics/selectors';
+import { ClinicBadge } from '@/features/clinics/ClinicDot';
 import { latestWeight, patientAlerts, patientTimeline, speciesName, tutorsOf, weightHistory, type TimelineKind } from './selectors';
 import { pdf } from '@/pdf';
 import { LabTrends } from '@/features/exams/LabTrends';
@@ -104,6 +106,16 @@ export function PatientDetail() {
               </p>
             </div>
           </div>
+          {clinicsOfPatient(tables, patient).length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Clínicas del paciente">
+              <span className="text-sm text-ink-500">Se atiende en:</span>
+              {clinicsOfPatient(tables, patient).map((c) => (
+                <Link key={c.id} to={`/clinicas/${c.id}`} className="min-h-8">
+                  <ClinicBadge clinic={c} />
+                </Link>
+              ))}
+            </div>
+          )}
           {primary && (
             <div className="rounded-xl bg-sand-100 p-3">
               <Link to={`/tutores/${primary.id}`} className="block text-sm font-semibold text-ink-800">

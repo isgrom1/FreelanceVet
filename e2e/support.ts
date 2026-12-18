@@ -61,7 +61,7 @@ export async function newPhoneContext(browser: Browser, testInfo: TestInfo) {
   });
 }
 
-const TAB_TITLE = { Inicio: /^(Buenos días|Buenas tardes|Buenas noches)/, Agenda: 'Agenda', Pacientes: 'Pacientes', Más: 'Más opciones' } as const;
+const TAB_TITLE = { Inicio: /^(Buenos días|Buenas tardes|Buenas noches)/, Clínicas: 'Clínicas', Pacientes: 'Pacientes', Más: 'Más opciones' } as const;
 
 /**
  * Navega con la barra inferior o el menú "Más", como lo haría la usuaria, y espera a que la pantalla nueva

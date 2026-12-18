@@ -1,7 +1,9 @@
 import type { NewEntity } from './schema';
 
 export const DASHBOARD_SECTIONS = [
-  { key: 'today', label: 'Visitas de hoy' },
+  { key: 'route', label: 'Ruta de hoy (clínicas)' },
+  { key: 'today', label: 'Citas de hoy' },
+  { key: 'clinics', label: 'Pacientes por clínica' },
   { key: 'drafts', label: 'Consultas por completar' },
   { key: 'tasks', label: 'Tareas de seguimiento' },
   { key: 'exams', label: 'Resultados por revisar' },

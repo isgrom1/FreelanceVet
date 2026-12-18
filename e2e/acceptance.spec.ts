@@ -138,7 +138,7 @@ test('flujo completo de la veterinaria a domicilio', async ({ page, context, bro
     await shot(page, testInfo, '07-visita');
 
     // Conflicto: otra visita a la misma hora muestra la superposición.
-    await tab(page, 'Agenda');
+    await menu(page, 'Agenda de citas');
     await page.goto(`./#/agenda?fecha=${tomorrow}&vista=dia`);
     await expect(page.getByText(/Toby/).first()).toBeVisible();
     await shot(page, testInfo, '08-agenda-dia');

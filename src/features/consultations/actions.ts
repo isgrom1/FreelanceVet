@@ -14,7 +14,7 @@ export interface EditorState {
 }
 
 /** Crea una consulta en borrador (con o sin cita) y, si viene de una cita, la marca “En atención”. */
-export async function startConsultation(input: { patientId: string; appointmentId?: string; followUpOfId?: string }): Promise<string> {
+export async function startConsultation(input: { patientId: string; appointmentId?: string; followUpOfId?: string; clinicId?: string }): Promise<string> {
   const patient = getRecord('patients', input.patientId);
   if (!patient) throw new UserError('Paciente no encontrado.');
   const appt = input.appointmentId ? getRecord('appointments', input.appointmentId) : undefined;
@@ -31,6 +31,8 @@ export async function startConsultation(input: { patientId: string; appointmentI
     kind: input.followUpOfId ? 'control' : appt?.visitType === 'emergency' ? 'emergency' : appt?.visitType === 'control' ? 'control' : appt?.visitType === 'procedure' ? 'procedure' : 'consultation',
   });
   if (appt?.reason) draft.reason = { ...draft.reason, main: appt.reason };
+  const clinicId = input.clinicId ?? appt?.clinicId;
+  if (clinicId) draft.clinicId = clinicId;
   const c = b.insert('consultations', draft);
   if (appt) {
     b.update('appointments', appt.id, (cur) => ({

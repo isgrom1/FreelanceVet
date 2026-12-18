@@ -1,7 +1,7 @@
 # FreelanceVet: guía para trabajar en este repositorio
 
 App web instalable (PWA) para una médica veterinaria que trabaja **a boleta en varias clínicas** en Chile.
-Se usa en Android y en el computador. Todo funciona en el dispositivo, cifrado, sin servidor.
+Se usa en su teléfono Android y en su iPad (no tiene computador). Todo funciona en el dispositivo, cifrado, sin servidor.
 Se publica en **https://isgrom1.github.io/FreelanceVet/** (GitHub Pages; el repositorio debe ser público).
 
 Nació como copia de DaniVet (app para atención a domicilio, repositorio `isgrom1/DaniVet`), pero es **otra app**:
@@ -35,7 +35,7 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   `freelancevet-data`): no cambiarlos, dejarían ilegibles los datos y respaldos. El nombre visible sale de `APP_NAME` en `vite.config.ts`.
 - **Forma de los datos:** si un esquema cambia de forma incompatible, subir `DATA_VERSION` y agregar la migración en
   `src/data/migrations.ts`, con su prueba. Los campos opcionales y las tablas nuevas no la necesitan.
-- **Interfaz:** español de Chile y tuteo; funciona en teléfono Android y en computador; botones de al menos 44 px; cada campo
+- **Interfaz:** español de Chile y tuteo; funciona en teléfono Android, iPad y computador; botones de al menos 44 px; cada campo
   con etiqueta asociada (las pruebas E2E la usan).
 - **Pruebas E2E:** rutas relativas (`./`, `./#/…`) para que funcionen en `/` y bajo `/FreelanceVet/`.
 - **Sin autorización explícita de Isaac:** no integrar pagos, no contratar servicios y no cambiar la visibilidad del repositorio.
@@ -43,14 +43,17 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 ## Mapa rápido del código
 
 - `src/data/`: modelo (`schema.ts`), relaciones, repositorio cifrado (`repo.ts`), sesión y bóveda, migraciones.
-- `src/features/clinics/`: clínicas (fichas, pacientes por clínica, visitas).
+- `src/features/clinics/`: clínicas (fichas, pacientes por clínica, visitas, cobro del mes por atención con retención de boleta en `fees.ts`).
 - `src/features/routes/`: planificador del día (orden de visitas, distancias, mapa) y cálculo de rutas.
 - `src/features/<módulo>/`: resto de las pantallas heredadas (agenda, consultations, patients, exams, finance, settings…).
 - `src/lib/`, `src/pdf/`, `src/changelog.ts`, `e2e/`: igual que en DaniVet.
 
 ## Pendiente (acordado con Isaac)
 
-- Etapa 2: sincronizar teléfono y computador mediante una copia cifrada en el Google Drive de la usuaria.
-- Etapa 3: compromisos del correo con un Google Apps Script en la cuenta de la usuaria (resumen diario), sin IA.
-- Cobros por clínica (falta saber cómo le pagan: porcentaje, monto por atención o por turno).
+- Pruebas E2E: corren con iPhone emulado (heredado); agregar Android e iPad. `e2e/clinics.spec.ts` cubre clínicas, rutas y cobro.
+  En este entorno, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` si Playwright no encuentra su navegador.
+
+- Etapa 2: sincronizar el teléfono Android y el iPad mediante una copia cifrada en el Google Drive de la usuaria.
+- Etapa 3: compromisos del correo con un Google Apps Script en la cuenta de la usuaria (resumen diario), sin IA. Isaac lo eligió.
+- La usuaria es especialista en nefrología: posibles mejoras propias (etapa IRIS, SDMA, presión arterial) si ella las pide.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.

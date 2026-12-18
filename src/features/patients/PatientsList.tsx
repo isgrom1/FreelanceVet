@@ -10,6 +10,8 @@ import { matchesQuery } from '@/lib/text';
 import { formatDate } from '@/lib/dates';
 import { patientAlerts, patientSubtitle, primaryTutor } from './selectors';
 import { PatientAvatar } from '@/features/attachments/AttachmentViews';
+import { clinicsSorted } from '@/features/clinics/selectors';
+import { ClinicBadge } from '@/features/clinics/ClinicDot';
 
 export function PatientsList() {
   const tables = useTables();
@@ -18,6 +20,7 @@ export function PatientsList() {
   const species = params.get('especie') ?? '';
   const status = params.get('estado') ?? 'active';
   const sort = params.get('orden') ?? 'name';
+  const clinic = params.get('clinica') ?? '';
 
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -36,16 +39,25 @@ export function PatientsList() {
     return m;
   }, [tables]);
 
+  /** Clínicas de cada paciente: las marcadas en su ficha y aquellas donde tiene atenciones. */
+  const clinicsByPatient = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const p of tables.patients.values()) m.set(p.id, new Set(p.clinicIds ?? []));
+    for (const c of tables.consultations.values()) if (c.clinicId) m.get(c.patientId)?.add(c.clinicId);
+    return m;
+  }, [tables]);
+
   const rows = useMemo(() => {
     const list = [...tables.patients.values()].filter((p) => {
       if (species && p.speciesId !== species) return false;
+      if (clinic === 'none' ? (clinicsByPatient.get(p.id)?.size ?? 0) > 0 : clinic && !clinicsByPatient.get(p.id)?.has(clinic)) return false;
       if (status && status !== 'all' && p.status !== status) return false;
       const tutor = primaryTutor(tables, p);
       return matchesQuery(q, p.name, p.breed, p.microchip, p.color, tutor?.fullName, tutor?.phone, tables.species.get(p.speciesId)?.name);
     });
     if (sort === 'recent') return list.sort((a, b) => (lastVisit.get(b.id) ?? '').localeCompare(lastVisit.get(a.id) ?? ''));
     return list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  }, [tables, q, species, status, sort, lastVisit]);
+  }, [tables, q, species, status, sort, lastVisit, clinic, clinicsByPatient]);
 
   const speciesList = [...tables.species.values()].filter((s) => s.active).sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
@@ -67,6 +79,17 @@ export function PatientsList() {
       />
       <Page>
         <SearchInput value={q} onChange={setQ} placeholder="Buscar por nombre, tutor, raza o microchip" />
+        {tables.clinics.size > 0 && (
+          <Select value={clinic} onChange={(e) => setParam('clinica', e.target.value)} aria-label="Filtrar por clínica" className="min-h-10 py-1.5 text-sm">
+            <option value="">Todas las clínicas</option>
+            {clinicsSorted(tables, true).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+            <option value="none">Sin clínica asociada</option>
+          </Select>
+        )}
         <div className="grid grid-cols-3 gap-2">
           <Select value={species} onChange={(e) => setParam('especie', e.target.value)} aria-label="Filtrar por especie" className="min-h-10 py-1.5 text-sm">
             <option value="">Todas las especies</option>
@@ -109,8 +132,11 @@ export function PatientsList() {
                   subtitle={`${patientSubtitle(tables, p)} · ${primaryTutor(tables, p)?.fullName ?? 'Sin tutor'}`}
                   trailing={lv ? <span className="text-xs">{formatDate(lv)}</span> : undefined}
                   meta={
-                    alerts.length || p.demo || p.status !== 'active' ? (
+                    alerts.length || p.demo || p.status !== 'active' || (clinicsByPatient.get(p.id)?.size ?? 0) > 0 ? (
                       <>
+                        {[...(clinicsByPatient.get(p.id) ?? [])].map((cid) => (
+                          <ClinicBadge key={cid} clinic={tables.clinics.get(cid)} />
+                        ))}
                         {alerts.length > 0 && <Badge tone="danger">{alerts.length === 1 ? '1 alerta' : `${alerts.length} alertas`}</Badge>}
                         {p.status === 'deceased' && <Badge>Fallecido</Badge>}
                         {p.status === 'inactive' && <Badge>Inactivo</Badge>}

@@ -92,6 +92,14 @@ export const settingsSchema = z.object({
    * Rangos de referencia de exámenes que la profesional copió de un informe y pidió recordar,
    * por especie, laboratorio y analito (clave "especie|laboratorio|analito"). La app no trae rangos propios.
    */
+  /** Punto de partida habitual para planificar el día (domicilio de la profesional). */
+  home: z
+    .object({ street: z.string().max(300), comuna: short, city: short, lat: z.number().min(-90).max(90).optional(), lng: z.number().min(-180).max(180).optional() })
+    .optional(),
+  /** Parámetros para estimar trayectos sin servicios externos. */
+  routing: z
+    .object({ avgSpeedKmh: z.number().min(5).max(120), roadFactor: z.number().min(1).max(3), returnHome: z.boolean() })
+    .optional(),
   labRanges: z
     .record(z.string().max(300), z.object({ low: z.number().optional(), high: z.number().optional(), unit: z.string().max(40).optional() }))
     .optional(),
@@ -298,6 +306,8 @@ export const patientSchema = z.object({
   alerts: z.array(alertSchema),
   extra: z.record(z.string(), z.union([z.string(), z.boolean()])),
   notes: text,
+  /** Clínicas donde se atiende el paciente (puede ser más de una). */
+  clinicIds: z.array(ref).optional(),
 });
 export type Patient = z.infer<typeof patientSchema>;
 
@@ -311,6 +321,53 @@ export const weightSchema = z.object({
   notes: short,
 });
 export type Weight = z.infer<typeof weightSchema>;
+
+// ---------------------------------------------------------------------------
+// Clínicas (lugares de atención) y visitas
+// ---------------------------------------------------------------------------
+export const weekdayHours = z.object({
+  /** 0 = domingo … 6 = sábado. */
+  day: z.number().int().min(0).max(6),
+  open: z.string().regex(/^\d{2}:\d{2}$/),
+  close: z.string().regex(/^\d{2}:\d{2}$/),
+});
+export type WeekdayHours = z.infer<typeof weekdayHours>;
+
+export const clinicSchema = z.object({
+  ...base,
+  name: z.string().trim().min(1, { error: 'Ingresa el nombre de la clínica' }).max(200),
+  street: z.string().max(300),
+  comuna: short,
+  city: short,
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+  phone: short,
+  email: short,
+  contactName: short,
+  hours: z.array(weekdayHours),
+  hoursNotes: short,
+  /** Color para distinguirla en listas y en el mapa. */
+  color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  /** Monto bruto que la clínica paga por cada atención (boleta de honorarios). */
+  feePerConsultationCLP: z.number().int().min(0).optional(),
+  active: z.boolean(),
+  notes: text,
+});
+export type Clinic = z.infer<typeof clinicSchema>;
+
+export const clinicVisitSchema = z.object({
+  ...base,
+  clinicId: ref,
+  date: isoDate,
+  /** Hora comprometida de llegada (HH:MM), si la hay. */
+  start: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  durationMin: z.number().int().min(5).max(1440),
+  /** Orden manual dentro del día; si falta, se usa el sugerido. */
+  order: z.number().int().min(0).optional(),
+  status: z.enum(['planned', 'done', 'cancelled']),
+  notes: short,
+});
+export type ClinicVisit = z.infer<typeof clinicVisitSchema>;
 
 // ---------------------------------------------------------------------------
 // Agenda
@@ -339,6 +396,7 @@ export const appointmentSchema = z.object({
   travelMin: z.number().int().min(0).max(600).optional(),
   address: z.object({ street: z.string().max(300), comuna: short, city: short, directions: text }),
   addressId: optRef,
+  clinicId: optRef,
   reason: short,
   visitType,
   accessInstructions: text,
@@ -381,6 +439,8 @@ export const consultationSchema = z.object({
   patientId: ref,
   tutorId: ref,
   appointmentId: optRef,
+  /** Clínica donde se realizó la atención. */
+  clinicId: optRef,
   kind: consultationKind,
   followUpOfId: optRef,
   professionalName: z.string().max(200),
@@ -928,6 +988,8 @@ export const schemas = {
   protocols: protocolSchema,
   templates: templateSchema,
   tutors: tutorSchema,
+  clinics: clinicSchema,
+  clinicVisits: clinicVisitSchema,
   patients: patientSchema,
   weights: weightSchema,
   appointments: appointmentSchema,

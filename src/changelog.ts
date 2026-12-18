@@ -16,6 +16,9 @@ export const CHANGELOG: Release[] = [
     date: '2026-12-18',
     items: [
       'Primera versión de FreelanceVet: fichas de pacientes, consultas, exámenes, vacunas y recetas, con los datos cifrados en este dispositivo.',
+      'Clínicas: registra cada clínica donde atiendes, con dirección, ubicación en el mapa, horario y contacto. Cada paciente puede estar en una o más clínicas.',
+      'Ruta del día: agrega las clínicas que visitarás y la app propone el orden más corto, respetando las horas comprometidas. Puedes cambiar el orden y abrir la ruta en Google Maps con el tráfico real.',
+      'Cobro del mes por clínica: con el monto por atención, la app suma lo que corresponde cobrar con tu boleta, con la retención.',
     ],
   },
 ];

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { clinicsSorted } from '@/features/clinics/selectors';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Camera, Plus, Star, Trash2, UserRound } from 'lucide-react';
 import { PageHeader, Page, StickyActions } from '@/components/layout';
 import { Button } from '@/components/Button';
 import { Card, Notice, Section } from '@/components/Card';
-import { DateInput, DecimalInput, Field, IntegerInput, Segmented, Select, TextArea, TextInput } from '@/components/form';
+import { Checkbox, DateInput, DecimalInput, Field, IntegerInput, Segmented, Select, TextArea, TextInput } from '@/components/form';
 import { DraftBanner } from '@/components/DraftBanner';
 import { TutorPickerSheet } from '@/components/pickers';
 import { confirmDialog, toast } from '@/components/overlay';
@@ -39,9 +40,10 @@ interface FormState {
   deceasedDate: string;
   extra: Record<string, string | boolean>;
   notes: string;
+  clinicIds: string[];
 }
 
-function fromPatient(p: Patient | undefined, tutorId: string | null, dogId: string, weight?: number): FormState {
+function fromPatient(p: Patient | undefined, tutorId: string | null, dogId: string, weight?: number, clinicId?: string | null): FormState {
   return {
     tutors: p?.tutors ?? (tutorId ? [{ tutorId, role: 'primary' }] : []),
     name: p?.name ?? '',
@@ -61,6 +63,7 @@ function fromPatient(p: Patient | undefined, tutorId: string | null, dogId: stri
     deceasedDate: p?.deceasedDate ?? '',
     extra: (p?.extra as Record<string, string | boolean>) ?? {},
     notes: p?.notes ?? '',
+    clinicIds: p?.clinicIds ?? (clinicId ? [clinicId] : []),
   };
 }
 
@@ -72,7 +75,10 @@ export function PatientForm() {
   const existing = id ? tables.patients.get(id) : undefined;
   const dogId = [...tables.species.values()].find((s) => s.builtin === 'dog')?.id ?? [...tables.species.values()][0]?.id ?? '';
   const lw = existing ? latestWeight(tables, existing.id) : undefined;
-  const form = useFormDraft<FormState>(`form:patient:${id ?? 'new'}:${params.get('tutorId') ?? ''}`, () => fromPatient(existing, params.get('tutorId'), dogId, lw?.weightKg));
+  const activeClinics = clinicsSorted(tables);
+  const form = useFormDraft<FormState>(`form:patient:${id ?? 'new'}:${params.get('tutorId') ?? ''}`, () =>
+    fromPatient(existing, params.get('tutorId'), dogId, lw?.weightKg, params.get('clinica') ?? (activeClinics.length === 1 ? activeClinics[0].id : null)),
+  );
   const f = form.value;
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -161,6 +167,7 @@ export function PatientForm() {
       deceasedDate: f.status === 'deceased' ? emptyToUndef(f.deceasedDate) : undefined,
       extra,
       notes: emptyToUndef(f.notes),
+      clinicIds: (f.clinicIds ?? []).filter((cid) => tables.clinics.has(cid)),
     };
     setSaving(true);
     try {
@@ -214,6 +221,25 @@ export function PatientForm() {
       />
       <Page>
         {form.restorable && <DraftBanner at={form.restorable.at} onRestore={form.restore} onDiscard={form.discardDraft} />}
+
+        <Section title="Clínicas" description="Dónde se atiende este paciente. Puede ser más de una.">
+          <Card className="space-y-2">
+            {tables.clinics.size === 0 ? (
+              <p className="text-sm text-ink-500">Aún no registras clínicas. Puedes agregarlas en la pestaña Clínicas y asociarlas después.</p>
+            ) : (
+              clinicsSorted(tables, true)
+                .filter((c) => c.active || (f.clinicIds ?? []).includes(c.id))
+                .map((c) => (
+                  <Checkbox
+                    key={c.id}
+                    checked={(f.clinicIds ?? []).includes(c.id)}
+                    onChange={(v) => form.setField('clinicIds', v ? [...(f.clinicIds ?? []), c.id] : (f.clinicIds ?? []).filter((x) => x !== c.id))}
+                    label={c.name}
+                  />
+                ))
+            )}
+          </Card>
+        </Section>
 
         <Section title="Tutor(es)">
           <Card className="space-y-2">

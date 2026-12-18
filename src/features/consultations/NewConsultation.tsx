@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { clinicsOfPatient, clinicsSorted, visitsOn } from '@/features/clinics/selectors';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarClock, ClipboardList, Plus, Search, Stethoscope } from 'lucide-react';
 import { PageHeader, Page } from '@/components/layout';
 import { Button, LinkButton } from '@/components/Button';
 import { Badge, Card, List, ListRow, Notice, Section } from '@/components/Card';
-import { Segmented } from '@/components/form';
+import { Field, Segmented, Select } from '@/components/form';
 import { PatientPickerSheet } from '@/components/pickers';
 import { toast } from '@/components/overlay';
 import { useTables } from '@/data/hooks';
@@ -39,6 +40,17 @@ export function NewConsultation() {
   const [mode, setMode] = useState<'new' | 'control'>(followUpOf ? 'control' : 'new');
   const [controlOf, setControlOf] = useState<string>(followUpOf ?? '');
   const [linkAppt, setLinkAppt] = useState<boolean>(true);
+  // Clínica de la atención: la indicada, la de una visita de hoy donde se atiende el paciente, o su única clínica.
+  const todayClinicIds = visitsOn(tables, todayISO()).map((v) => v.clinicId);
+  const patientClinicIds = patient ? clinicsOfPatient(tables, patient).map((c) => c.id) : [];
+  const defaultClinic =
+    params.get('clinica') ??
+    patientClinicIds.find((id) => todayClinicIds.includes(id)) ??
+    (patientClinicIds.length === 1 ? patientClinicIds[0] : undefined) ??
+    (new Set(todayClinicIds).size === 1 ? todayClinicIds[0] : undefined) ??
+    '';
+  const [clinicId, setClinicId] = useState(defaultClinic);
+  useEffect(() => setClinicId(defaultClinic), [patient?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (mode === 'control' && !controlOf && previous[0]) setControlOf(previous[0].id);
   }, [mode, controlOf, previous]);
@@ -46,7 +58,7 @@ export function NewConsultation() {
   const start = async (pid: string, opts: { appointmentId?: string; followUpOfId?: string } = {}) => {
     setBusy(true);
     try {
-      const id = await startConsultation({ patientId: pid, ...opts });
+      const id = await startConsultation({ patientId: pid, clinicId: clinicId || undefined, ...opts });
       navigate(`/consultas/${id}`, { replace: true });
     } catch (e) {
       toast.error(friendlyError(e));
@@ -75,6 +87,24 @@ export function NewConsultation() {
                 Continuar la consulta del {formatDateTime(existingDraft.startedAt)}
               </Link>
             </Notice>
+          )}
+          {tables.clinics.size > 0 && (
+            <Section title="Lugar de atención">
+              <Card>
+                <Field label="Clínica">
+                  <Select value={clinicId} onChange={(e) => setClinicId(e.target.value)}>
+                    <option value="">Sin clínica</option>
+                    {clinicsSorted(tables, true)
+                      .filter((c) => c.active || c.id === clinicId)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </Select>
+                </Field>
+              </Card>
+            </Section>
           )}
           <Section title="Tipo de atención">
             <Card className="space-y-3">
@@ -194,7 +224,7 @@ export function NewConsultation() {
           onClose={() => setPicker(false)}
           onPick={(p) => {
             setPicker(false);
-            setParams({ patientId: p.id }, { replace: true });
+            setParams(params.get('clinica') ? { patientId: p.id, clinica: params.get('clinica')! } : { patientId: p.id }, { replace: true });
           }}
         />
       )}

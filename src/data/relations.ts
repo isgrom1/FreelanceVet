@@ -18,7 +18,9 @@ export const REFS: Partial<Record<TableName, Array<[path: string, target: TableN
     ['speciesId', 'species'],
     ['tutors[].tutorId', 'tutors'],
     ['photoAttachmentId', 'attachments'],
+    ['clinicIds[]', 'clinics'],
   ],
+  clinicVisits: [['clinicId', 'clinics']],
   weights: [
     ['patientId', 'patients'],
     ['consultationId', 'consultations'],
@@ -27,12 +29,14 @@ export const REFS: Partial<Record<TableName, Array<[path: string, target: TableN
     ['tutorId', 'tutors'],
     ['patientIds[]', 'patients'],
     ['consultationIds[]', 'consultations'],
+    ['clinicId', 'clinics'],
   ],
   consultations: [
     ['patientId', 'patients'],
     ['tutorId', 'tutors'],
     ['appointmentId', 'appointments'],
     ['followUpOfId', 'consultations'],
+    ['clinicId', 'clinics'],
   ],
   diagnoses: [
     ['consultationId', 'consultations'],

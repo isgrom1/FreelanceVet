@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, ClipboardList, FileText, FlaskConical, PawPrint, Pill, UserRound } from 'lucide-react';
+import { Building2, CalendarDays, ClipboardList, FileText, FlaskConical, PawPrint, Pill, UserRound } from 'lucide-react';
 import { PageHeader, Page } from '@/components/layout';
 import { Badge, List, ListRow, Section } from '@/components/Card';
 import { SearchInput, Select } from '@/components/form';
@@ -10,10 +10,12 @@ import { formatPhone } from '@/lib/phone';
 import { matchesQuery, normalizeText } from '@/lib/text';
 import { cn } from '@/lib/cn';
 import { primaryTutor } from '@/features/patients/selectors';
+import { clinicAddress, clinicsOfPatient, clinicsSorted } from '@/features/clinics/selectors';
 
-type Kind = 'all' | 'patients' | 'tutors' | 'consultations' | 'prescriptions' | 'exams' | 'appointments' | 'documents';
+type Kind = 'all' | 'clinics' | 'patients' | 'tutors' | 'consultations' | 'prescriptions' | 'exams' | 'appointments' | 'documents';
 const KINDS: Array<{ k: Kind; label: string }> = [
   { k: 'all', label: 'Todo' },
+  { k: 'clinics', label: 'Clínicas' },
   { k: 'patients', label: 'Pacientes' },
   { k: 'tutors', label: 'Tutores' },
   { k: 'consultations', label: 'Consultas' },
@@ -30,20 +32,27 @@ export function SearchPage() {
   const [species, setSpecies] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const active = normalizeText(q).length >= 2 || !!species || !!from || !!to;
+  const [clinic, setClinic] = useState('');
+  const active = normalizeText(q).length >= 2 || !!species || !!from || !!to || !!clinic;
   const inDate = (d?: string) => {
     if (!d) return !from && !to;
     const day = d.length > 10 ? localDateOf(d) : d;
     return (!from || day >= from) && (!to || day <= to);
   };
-  const okSpecies = (patientId?: string) => !species || tables.patients.get(patientId ?? '')?.speciesId === species;
+  const okClinicPatient = (patientId?: string) => {
+    if (!clinic) return true;
+    const p = tables.patients.get(patientId ?? '');
+    return !!p && clinicsOfPatient(tables, p).some((c) => c.id === clinic);
+  };
+  const okSpecies = (patientId?: string) => (!species || tables.patients.get(patientId ?? '')?.speciesId === species) && okClinicPatient(patientId);
 
   const r = useMemo(() => {
     if (!active) return null;
     const pname = (id?: string) => (id ? tables.patients.get(id)?.name : '');
     return {
-      patients: [...tables.patients.values()].filter((p) => (!species || p.speciesId === species) && matchesQuery(q, p.name, p.breed, p.microchip, p.color, primaryTutor(tables, p)?.fullName)),
-      tutors: species || from || to ? [] : [...tables.tutors.values()].filter((t) => !t.mergedIntoId && matchesQuery(q, t.fullName, t.phone, t.email, t.rut, ...t.addresses.map((a) => `${a.street} ${a.comuna ?? ''}`))),
+      clinics: species || from || to ? [] : [...tables.clinics.values()].filter((c) => (!clinic || c.id === clinic) && matchesQuery(q, c.name, c.street, c.comuna, c.city, c.phone, c.email, c.contactName)),
+      patients: [...tables.patients.values()].filter((p) => (!species || p.speciesId === species) && okClinicPatient(p.id) && matchesQuery(q, p.name, p.breed, p.microchip, p.color, primaryTutor(tables, p)?.fullName)),
+      tutors: species || from || to || clinic ? [] : [...tables.tutors.values()].filter((t) => !t.mergedIntoId && matchesQuery(q, t.fullName, t.phone, t.email, t.rut, ...t.addresses.map((a) => `${a.street} ${a.comuna ?? ''}`))),
       consultations: [...tables.consultations.values()].filter(
         (c) =>
           okSpecies(c.patientId) &&
@@ -58,7 +67,7 @@ export function SearchPage() {
       documents: [...tables.documents.values()].filter((d) => okSpecies(d.patientId) && inDate(d.date) && matchesQuery(q, d.title, DOC_KIND[d.kind], pname(d.patientId))),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tables, q, species, from, to, active]);
+  }, [tables, q, species, from, to, clinic, active]);
 
   const show = (k: Kind) => kind === 'all' || kind === k;
   const total = r ? Object.values(r).reduce((s, l) => s + l.length, 0) : 0;
@@ -68,7 +77,7 @@ export function SearchPage() {
     <>
       <PageHeader title="Buscar" back="/" />
       <Page>
-        <SearchInput value={q} onChange={setQ} placeholder="Nombre, tutor, diagnóstico, medicamento…" autoFocus />
+        <SearchInput value={q} onChange={setQ} placeholder="Paciente, tutor, teléfono, clínica, diagnóstico…" autoFocus />
         <div className="-mx-4 overflow-x-auto px-4">
           <div className="flex w-max gap-1.5">
             {KINDS.map((x) => (
@@ -78,6 +87,16 @@ export function SearchPage() {
             ))}
           </div>
         </div>
+        {tables.clinics.size > 0 && (
+          <Select value={clinic} onChange={(e) => setClinic(e.target.value)} aria-label="Clínica" className="min-h-10 py-1.5 text-sm">
+            <option value="">Todas las clínicas</option>
+            {clinicsSorted(tables, true).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+        )}
         <div className="grid grid-cols-3 gap-2">
           <Select value={species} onChange={(e) => setSpecies(e.target.value)} aria-label="Especie" className="min-h-10 py-1.5 text-sm">
             <option value="">Especie</option>
@@ -92,6 +111,15 @@ export function SearchPage() {
         </div>
         {!active && <p className="px-1 text-sm text-ink-500">Escribe al menos 2 letras o usa los filtros. La búsqueda se hace en el dispositivo, sin conexión.</p>}
         {r && total === 0 && <p className="px-1 text-sm text-ink-500">Sin resultados.</p>}
+        {r && show('clinics') && r.clinics.length > 0 && (
+          <Section title={`Clínicas (${r.clinics.length})`}>
+            <List>
+              {r.clinics.slice(0, limit).map((c) => (
+                <ListRow key={c.id} to={`/clinicas/${c.id}`} leading={<Building2 className="size-5 text-brand-700" />} title={c.name} subtitle={clinicAddress(c)} />
+              ))}
+            </List>
+          </Section>
+        )}
         {r && show('patients') && r.patients.length > 0 && (
           <Section title={`Pacientes (${r.patients.length})`}>
             <List>

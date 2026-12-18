@@ -211,6 +211,8 @@ export const AUDIT_ACTION = {
 export const TABLE_LABEL: Record<string, string> = {
   profile: 'Perfil profesional',
   tutors: 'Tutor',
+  clinics: 'Clínica',
+  clinicVisits: 'Visita a clínica',
   patients: 'Paciente',
   weights: 'Peso',
   appointments: 'Cita',
