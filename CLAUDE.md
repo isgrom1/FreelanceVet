@@ -1,0 +1,56 @@
+# FreelanceVet: guía para trabajar en este repositorio
+
+App web instalable (PWA) para una médica veterinaria que trabaja **a boleta en varias clínicas** en Chile.
+Se usa en Android y en el computador. Todo funciona en el dispositivo, cifrado, sin servidor.
+Se publica en **https://isgrom1.github.io/FreelanceVet/** (GitHub Pages; el repositorio debe ser público).
+
+Nació como copia de DaniVet (app para atención a domicilio, repositorio `isgrom1/DaniVet`), pero es **otra app**:
+datos, nombre e identificadores internos separados. No mezclar cambios entre ambos repositorios.
+
+## Cómo se pide y se publica un cambio
+
+Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces reenviando sugerencias de la usuaria.
+
+1. Trabajar en la rama `main`: es la rama principal; hacer push a ella publica.
+2. Implementar respetando las reglas de abajo. Si el pedido es ambiguo o afecta datos clínicos, preguntar antes.
+3. Si el cambio es visible: subir la versión (`npm version patch|minor --no-git-tag-version`) y agregar **arriba** en
+   `src/changelog.ts` una entrada con frases cortas, en español y sin tecnicismos. Una prueba exige que la primera
+   entrada coincida con la versión de `package.json`.
+4. Verificar: `npm run typecheck && npm test && npm run build && npm run test:e2e`.
+5. Commit en español y push. Confirmar que el flujo **Pruebas y publicación** (`.github/workflows/publicar.yml`) termine en verde.
+
+## Reglas que no se rompen
+
+- **Clínica:** nunca completar valores normales por defecto; nunca copiar examen, diagnóstico ni tratamiento entre consultas;
+  la calculadora calcula y verifica unidades pero **no sugiere dosis**; una consulta finalizada solo cambia por enmienda con
+  motivo; los recordatorios solo usan fechas registradas.
+- **Seguridad y privacidad:** sin claves ni contraseñas en el código; sin scripts ni fuentes externas (CSP en `vite.config.ts`);
+  sin datos clínicos en notificaciones ni mensajes que salen de la app; la exportación abierta exige contraseña.
+- **Excepciones externas autorizadas por Isaac** (todas en la CSP de `vite.config.ts`; no ampliarlas sin autorización):
+  - Lectura opcional de informes con IA (`api.anthropic.com`): desactivada por defecto, clave propia, solo la foto o PDF elegido.
+  - Mapa y rutas (18-12-2026): mapas de OpenStreetMap (`tile.openstreetmap.org`) y búsqueda de direcciones de **clínicas y del
+    domicilio de la profesional** en Nominatim (`nominatim.openstreetmap.org`). Nunca enviar datos de pacientes ni tutores.
+    El orden de visitas y las distancias se calculan en el dispositivo; el tráfico real lo da Google Maps/Waze al abrir la ruta.
+- **Identificadores internos `freelancevet`** (base IndexedDB, prefijos de cifrado, formato `freelancevet-backup`, canal
+  `freelancevet-data`): no cambiarlos, dejarían ilegibles los datos y respaldos. El nombre visible sale de `APP_NAME` en `vite.config.ts`.
+- **Forma de los datos:** si un esquema cambia de forma incompatible, subir `DATA_VERSION` y agregar la migración en
+  `src/data/migrations.ts`, con su prueba. Los campos opcionales y las tablas nuevas no la necesitan.
+- **Interfaz:** español de Chile y tuteo; funciona en teléfono Android y en computador; botones de al menos 44 px; cada campo
+  con etiqueta asociada (las pruebas E2E la usan).
+- **Pruebas E2E:** rutas relativas (`./`, `./#/…`) para que funcionen en `/` y bajo `/FreelanceVet/`.
+- **Sin autorización explícita de Isaac:** no integrar pagos, no contratar servicios y no cambiar la visibilidad del repositorio.
+
+## Mapa rápido del código
+
+- `src/data/`: modelo (`schema.ts`), relaciones, repositorio cifrado (`repo.ts`), sesión y bóveda, migraciones.
+- `src/features/clinics/`: clínicas (fichas, pacientes por clínica, visitas).
+- `src/features/routes/`: planificador del día (orden de visitas, distancias, mapa) y cálculo de rutas.
+- `src/features/<módulo>/`: resto de las pantallas heredadas (agenda, consultations, patients, exams, finance, settings…).
+- `src/lib/`, `src/pdf/`, `src/changelog.ts`, `e2e/`: igual que en DaniVet.
+
+## Pendiente (acordado con Isaac)
+
+- Etapa 2: sincronizar teléfono y computador mediante una copia cifrada en el Google Drive de la usuaria.
+- Etapa 3: compromisos del correo con un Google Apps Script en la cuenta de la usuaria (resumen diario), sin IA.
+- Cobros por clínica (falta saber cómo le pagan: porcentaje, monto por atención o por turno).
+- Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.
