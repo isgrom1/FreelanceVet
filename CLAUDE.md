@@ -1,7 +1,7 @@
 # FreelanceVet: guía para trabajar en este repositorio
 
 App web instalable (PWA) para una médica veterinaria que trabaja **a boleta en varias clínicas** en Chile.
-Se usa en su teléfono Android y en su iPad (no tiene computador). Todo funciona en el dispositivo, cifrado, sin servidor.
+Se usa en su teléfono Android y en su iPad; el 18-12-2026 Isaac contó que ella va a conseguir un computador. Todo funciona en el dispositivo, cifrado, sin servidor.
 Se publica en **https://isgrom1.github.io/FreelanceVet/** (GitHub Pages; el repositorio debe ser público).
 
 Nació como copia de DaniVet (app para atención a domicilio, repositorio `isgrom1/DaniVet`), pero es **otra app**:
@@ -50,10 +50,10 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 
 ## Pendiente (acordado con Isaac)
 
-- Pruebas E2E: corren con iPhone emulado (heredado); agregar Android e iPad. `e2e/clinics.spec.ts` cubre clínicas, rutas y cobro.
+- Pruebas E2E: corren con iPhone emulado (heredado); agregar Android, iPad y computador. `e2e/clinics.spec.ts` cubre clínicas, rutas y cobro.
   En este entorno, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` si Playwright no encuentra su navegador.
 
-- Etapa 2: sincronizar el teléfono Android y el iPad mediante una copia cifrada en el Google Drive de la usuaria.
+- Etapa 2: sincronizar el teléfono Android, el iPad y el computador mediante una copia cifrada en el Google Drive de la usuaria.
 - Etapa 3: compromisos del correo con un Google Apps Script en la cuenta de la usuaria (resumen diario), sin IA. Isaac lo eligió.
 - La usuaria es especialista en nefrología: posibles mejoras propias (etapa IRIS, SDMA, presión arterial) si ella las pide.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.
