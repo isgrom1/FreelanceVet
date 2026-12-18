@@ -12,6 +12,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.3',
+    date: '2026-12-18',
+    items: [
+      'Las citas ahora son en una clínica: eliges la clínica (se propone la del paciente) en vez de una dirección, y ya no se piden traslado ni instrucciones para llegar.',
+      'Entre dos citas en clínicas distintas, la app avisa si no te alcanza el tiempo para cambiar de clínica; en la misma clínica no pide margen.',
+      'El estado "En camino" pasó a "En espera", y "visitas" pasó a "citas" en la agenda, el inicio y las fichas.',
+      'Tu casa aparece como "Punto de partida" en la ruta del día.',
+    ],
+  },
+  {
     version: '0.1.2',
     date: '2026-12-18',
     items: [

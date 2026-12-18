@@ -48,7 +48,7 @@ export function DayPlanPage() {
 
   const located = ordered.filter((o) => hasCoords(o.clinic)).map((o) => ({ lat: o.clinic!.lat!, lng: o.clinic!.lng! }) as LatLng);
   const mapPoints: MapPoint[] = [
-    ...(origin ? [{ key: 'home', lat: origin.lat, lng: origin.lng, label: 'Domicilio (partida)', badge: 'C', color: '#3c4847' }] : []),
+    ...(origin ? [{ key: 'home', lat: origin.lat, lng: origin.lng, label: 'Punto de partida', badge: 'C', color: '#3c4847' }] : []),
     ...ordered.flatMap((o, i) => (hasCoords(o.clinic) ? [{ key: o.visit.id, lat: o.clinic.lat!, lng: o.clinic.lng!, label: `${i + 1}. ${o.clinic.name}`, badge: String(i + 1), color: clinicColor(o.clinic) }] : [])),
     ...(origin && day.params.returnHome && ordered.length ? [{ key: 'home-end', lat: origin.lat, lng: origin.lng, label: 'Regreso', badge: 'C', color: '#3c4847' }] : []),
   ];
@@ -70,10 +70,10 @@ export function DayPlanPage() {
         </p>
 
         {!origin && (
-          <Notice tone="info" title="Agrega tu domicilio como punto de partida">
+          <Notice tone="info" title="Agrega tu punto de partida">
             Así la ruta considera el trayecto desde tu casa a la primera clínica y el regreso.{' '}
             <LinkButton to="/ajustes/domicilio" size="sm" variant="ghost">
-              Configurar domicilio
+              Configurar punto de partida
             </LinkButton>
           </Notice>
         )}
@@ -131,7 +131,7 @@ export function DayPlanPage() {
               <ol className="space-y-2">
                 {origin && (
                   <li className="flex items-center gap-2 px-1 text-sm text-ink-600">
-                    <Home className="size-4" aria-hidden /> Salida desde tu domicilio a las {minToHm(day.params.departMin)}
+                    <Home className="size-4" aria-hidden /> Salida a las {minToHm(day.params.departMin)}
                   </li>
                 )}
                 {ordered.map(({ visit, clinic }, i) => {
@@ -181,7 +181,7 @@ export function DayPlanPage() {
             </Section>
             <p className="px-1 text-xs text-ink-500">
               Distancias y tiempos estimados en el teléfono (línea recta × {day.params.roadFactor.toLocaleString('es-CL')} a {day.params.avgSpeedKmh} km/h promedio). No consideran el
-              tráfico: para eso abre la ruta en Google Maps. Puedes ajustar estos valores en Más › Domicilio y rutas.
+              tráfico: para eso abre la ruta en Google Maps. Puedes ajustar estos valores en Más › Punto de partida y rutas.
             </p>
           </>
         )}

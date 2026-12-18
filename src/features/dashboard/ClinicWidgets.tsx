@@ -67,7 +67,7 @@ export function TodayRoute() {
               <LazyMap
                 label="Mapa de la ruta de hoy"
                 points={[
-                  ...(origin ? [{ key: 'home', lat: origin.lat, lng: origin.lng, label: 'Domicilio', badge: 'C', color: '#3c4847' }] : []),
+                  ...(origin ? [{ key: 'home', lat: origin.lat, lng: origin.lng, label: 'Punto de partida', badge: 'C', color: '#3c4847' }] : []),
                   ...ordered.flatMap((o, i) => (hasCoords(o.clinic) ? [{ key: o.visit.id, lat: o.clinic.lat!, lng: o.clinic.lng!, label: `${i + 1}. ${o.clinic.name}`, badge: String(i + 1), color: clinicColor(o.clinic) }] : [])),
                 ]}
               />

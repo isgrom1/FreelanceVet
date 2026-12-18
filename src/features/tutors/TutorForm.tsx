@@ -70,7 +70,7 @@ export function TutorForm() {
 
   const errors = {
     fullName: f.fullName.trim().length < 2 ? 'Ingresa el nombre completo' : null,
-    phone: !f.phone.trim() ? 'El teléfono es necesario para coordinar las visitas' : !isValidPhone(f.phone) ? 'Teléfono no válido (ej.: +56 9 1234 5678)' : null,
+    phone: !f.phone.trim() ? 'El teléfono es necesario para coordinar las citas' : !isValidPhone(f.phone) ? 'Teléfono no válido (ej.: +56 9 1234 5678)' : null,
     phoneAlt: f.phoneAlt && !isValidPhone(f.phoneAlt) ? 'Teléfono no válido' : null,
     email: f.email && !isValidEmail(f.email) ? 'Correo no válido' : null,
     rut: f.rut && !isValidRut(f.rut) ? 'RUT no válido (revisa el dígito verificador)' : null,
@@ -256,7 +256,7 @@ export function TutorForm() {
         )}
 
         <Section
-          title="Direcciones de atención"
+          title="Direcciones"
           action={
             <Button size="sm" variant="ghost" icon={<Plus className="size-4" />} onClick={() => form.set((prev) => ({ ...prev, addresses: [...prev.addresses, { id: newId(), street: '', primary: prev.addresses.length === 0 }] }))}>
               Agregar

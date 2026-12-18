@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Plus, Route } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, Plus } from 'lucide-react';
 import { PageHeader, Page } from '@/components/layout';
-import { ActionLink, LinkButton } from '@/components/Button';
-import { Badge, EmptyState, Notice } from '@/components/Card';
+import { LinkButton } from '@/components/Button';
+import { Badge, EmptyState } from '@/components/Card';
 import { Segmented } from '@/components/form';
 import { useSettings, useTables } from '@/data/hooks';
 import { APPT_STATUS, APPT_STATUS_TONE, VISIT_TYPE } from '@/data/labels';
 import type { Appointment } from '@/data/schema';
 import { addDays, dayMonth, formatDate, formatTime, isISODate, localDateOf, startOfWeek, todayISO, weekdayShort } from '@/lib/dates';
-import { addressText } from '@/lib/maps';
 import { cn } from '@/lib/cn';
-import { appointmentsBetween, appointmentsOnDay, apptEnd, dayRouteHref } from './selectors';
+import { appointmentsBetween, appointmentsOnDay, apptEnd } from './selectors';
+import { ClinicDot } from '@/features/clinics/ClinicDot';
 import { capitalizeFirst } from '@/lib/text';
 
 export function AgendaPage() {
@@ -28,8 +28,6 @@ export function AgendaPage() {
 
   const dayList = useMemo(() => appointmentsOnDay(tables, date), [tables, date]);
   const weekList = useMemo(() => appointmentsBetween(tables, weekStart, addDays(weekStart, 6)), [tables, weekStart]);
-  const active = dayList.filter((a) => a.status !== 'cancelled');
-  const route = dayRouteHref(active);
 
   return (
     <>
@@ -86,7 +84,7 @@ export function AgendaPage() {
               >
                 <span className="font-medium">{capitalizeFirst(weekdayShort(d).replace('.', ''))}</span>
                 <span className="text-base font-bold">{Number(d.slice(8))}</span>
-                <span className={cn('h-1.5 w-1.5 rounded-full', count ? (sel ? 'bg-white' : 'bg-accent-500') : 'bg-transparent')} aria-label={count ? `${count} visitas` : undefined} />
+                <span className={cn('h-1.5 w-1.5 rounded-full', count ? (sel ? 'bg-white' : 'bg-accent-500') : 'bg-transparent')} aria-label={count ? `${count} citas` : undefined} />
               </button>
             );
           })}
@@ -94,21 +92,8 @@ export function AgendaPage() {
 
         {view === 'dia' ? (
           <>
-            {active.length > 1 && (
-              <Notice tone="neutral" icon={<Route className="size-5" />} title={`Jornada: ${active.length} visitas`}>
-                <p>
-                  {formatTime(active[0].start)} a {formatTime(apptEnd(active[active.length - 1]))}. Los tiempos de traslado son los que registraste en cada cita (no hay un servicio de
-                  mapas configurado para estimarlos).
-                </p>
-                {route && (
-                  <ActionLink href={route} className="mt-2" icon={<MapPin className="size-4" />}>
-                    Ver ruta del día en Google Maps
-                  </ActionLink>
-                )}
-              </Notice>
-            )}
             {dayList.length === 0 ? (
-              <EmptyState icon={<CalendarDays className="size-6" />} title="Sin visitas este día" action={<LinkButton to={`/agenda/nueva?fecha=${date}`}>Agendar visita</LinkButton>} />
+              <EmptyState icon={<CalendarDays className="size-6" />} title="Sin citas este día" action={<LinkButton to={`/agenda/nueva?fecha=${date}`}>Agendar cita</LinkButton>} />
             ) : (
               <div className="space-y-2">
                 {dayList.map((a, i) => (
@@ -127,7 +112,7 @@ export function AgendaPage() {
                     <span className={cn('text-sm font-semibold', d === todayISO() ? 'text-brand-700' : 'text-ink-600')}>
                       {capitalizeFirst(weekdayShort(d))} {dayMonth(d)}
                     </span>
-                    <span className="text-xs text-ink-500">{list.filter((a) => a.status !== 'cancelled').length || 'Sin'} visitas</span>
+                    <span className="text-xs text-ink-500">{list.filter((a) => a.status !== 'cancelled').length || 'Sin'} citas</span>
                   </button>
                   {list.length > 0 && (
                     <div className="space-y-2">
@@ -149,15 +134,13 @@ export function AgendaPage() {
 function AppointmentCard({ a, compact, gapFrom }: { a: Appointment; compact?: boolean; gapFrom?: Appointment }) {
   const tables = useTables();
   const tutor = tables.tutors.get(a.tutorId);
+  const clinic = a.clinicId ? tables.clinics.get(a.clinicId) : undefined;
   const pets = a.patientIds.map((id) => tables.patients.get(id)?.name).filter(Boolean).join(', ');
   const gapMin = gapFrom ? Math.round((new Date(a.start).getTime() - new Date(apptEnd(gapFrom)).getTime()) / 60000) : null;
   return (
     <>
       {gapMin !== null && a.status !== 'cancelled' && (
-        <p className={cn('px-2 text-xs', a.travelMin !== undefined && gapMin < a.travelMin ? 'font-semibold text-red-700' : 'text-ink-500')}>
-          {gapMin >= 0 ? `${gapMin} min libres` : `Superposición de ${-gapMin} min`}
-          {a.travelMin !== undefined && ` · traslado estimado ${a.travelMin} min`}
-        </p>
+        <p className={cn('px-2 text-xs', gapMin < 0 ? 'font-semibold text-red-700' : 'text-ink-500')}>{gapMin >= 0 ? `${gapMin} min libres` : `Superposición de ${-gapMin} min`}</p>
       )}
       <Link to={`/agenda/${a.id}`} className={cn('card flex gap-3 p-3 active:bg-sand-50', a.status === 'cancelled' && 'opacity-60')}>
         <div className="w-14 shrink-0 text-center">
@@ -174,7 +157,12 @@ function AppointmentCard({ a, compact, gapFrom }: { a: Appointment; compact?: bo
             {a.reason ? ` · ${a.reason}` : ''}
           </p>
           {!compact && <p className="truncate text-sm text-ink-500">{tutor?.fullName}</p>}
-          <p className="truncate text-sm text-ink-500">{addressText(a.address) || 'Sin dirección'}</p>
+          {clinic && (
+            <p className="flex items-center gap-1.5 truncate text-sm text-ink-500">
+              <ClinicDot clinic={clinic} size={8} />
+              {clinic.name}
+            </p>
+          )}
           <div className="mt-1.5 flex flex-wrap gap-1">
             <Badge tone={APPT_STATUS_TONE[a.status]}>{APPT_STATUS[a.status]}</Badge>
             {a.precautions && <Badge tone="danger">Precauciones</Badge>}

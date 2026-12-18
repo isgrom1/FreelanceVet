@@ -26,7 +26,7 @@ export function ExpenseForm() {
   const appointment = (existing?.appointmentId ?? params.get('appointmentId')) ? tables.appointments.get(existing?.appointmentId ?? params.get('appointmentId')!) : undefined;
   const [date, setDate] = useState(existing?.date ?? (appointment ? localDateOf(appointment.start) : todayISO()));
   const [category, setCategory] = useState<ExpenseCategory>(existing?.category ?? (params.get('categoria') as ExpenseCategory) ?? 'other');
-  const [description, setDescription] = useState(existing?.description ?? (appointment ? `Traslado a ${addressText(appointment.address)}` : ''));
+  const [description, setDescription] = useState(existing?.description ?? (appointment ? `Movilización a ${addressText(appointment.address)}` : ''));
   const [amount, setAmount] = useState(existing ? String(existing.amountCLP) : '');
   const [km, setKm] = useState(existing?.km !== undefined ? formatDecimal(existing.km) : '');
   const [notes, setNotes] = useState(existing?.notes ?? '');

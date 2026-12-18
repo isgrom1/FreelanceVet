@@ -124,7 +124,7 @@ export function controlsDue(t: Tables, s: Settings, opts: { patientId?: string; 
       date,
       patientId: c.patientId,
       title: 'Control recomendado',
-      subtitle: `${c.reason.main ?? 'Consulta'}${scheduled ? ' · ya hay una visita agendada' : ''}`,
+      subtitle: `${c.reason.main ?? 'Consulta'}${scheduled ? ' · ya hay una cita agendada' : ''}`,
       to: `/consulta?patientId=${c.patientId}&followUpOf=${c.id}`,
       overdue: date < today,
       contactedAt: st?.contactedAt,

@@ -138,7 +138,7 @@ export function ChargeForm() {
             </Field>
           </Card>
         </Section>
-        <Section title="Detalle" description="Separa honorarios, medicamentos, insumos y traslados.">
+        <Section title="Detalle" description="Separa honorarios, medicamentos, insumos y otros.">
           <LineItemsEditor lines={f.lines} onChange={(l) => form.setField('lines', l)} globalDiscount={f.discount} onGlobalDiscount={(v) => form.setField('discount', v)} />
           {tried && errs.length > 0 && <Notice tone="danger">{errs.join(' · ')}</Notice>}
         </Section>

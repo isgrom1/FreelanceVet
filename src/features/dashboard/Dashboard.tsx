@@ -71,7 +71,7 @@ export function Dashboard() {
                 key={a.id}
                 to={`/agenda/${a.id}`}
                 leading={<span className="w-12 text-center text-[15px] font-bold tabular text-ink-900">{formatTime(a.start)}</span>}
-                title={a.patientIds.map((id) => tables.patients.get(id)?.name).filter(Boolean).join(', ') || 'Visita'}
+                title={a.patientIds.map((id) => tables.patients.get(id)?.name).filter(Boolean).join(', ') || 'Cita'}
                 subtitle={[tables.tutors.get(a.tutorId)?.fullName, a.address.comuna].filter(Boolean).join(' · ')}
                 trailing={<Badge tone={APPT_STATUS_TONE[a.status]}>{APPT_STATUS[a.status]}</Badge>}
               />
@@ -113,7 +113,7 @@ export function Dashboard() {
       </Section>
     ) : null,
     upcoming: data.upcoming.length ? (
-      <Section key="upcoming" title="Próximas visitas (7 días)">
+      <Section key="upcoming" title="Próximas citas (7 días)">
         <List>
           {data.upcoming.slice(0, 6).map((a) => (
             <ListRow
@@ -171,7 +171,7 @@ export function Dashboard() {
         <div className="grid grid-cols-3 gap-2">
           <QuickAction to="/consulta" icon={<Stethoscope className="size-5" />} label="Nueva consulta" primary />
           <QuickAction to="/pacientes/nuevo" icon={<UserPlus className="size-5" />} label="Nuevo paciente" />
-          <QuickAction to="/agenda/nueva" icon={<CalendarPlus className="size-5" />} label="Agendar visita" />
+          <QuickAction to="/agenda/nueva" icon={<CalendarPlus className="size-5" />} label="Agendar cita" />
         </div>
         {needsBackup && (
           <Notice tone="warning" icon={<DatabaseBackup className="size-5" />} title={backupDays === null ? 'Aún no has creado un respaldo' : `Último respaldo hace ${backupDays} días`}>

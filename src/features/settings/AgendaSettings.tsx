@@ -58,10 +58,10 @@ export function AgendaSettings() {
         <Section title="Agenda">
           <Card className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Duración habitual de visita">
+              <Field label="Duración habitual de una cita">
                 <IntegerInput value={f.defaultDurationMin} onChange={(v) => set('defaultDurationMin', v)} unit="min" />
               </Field>
-              <Field label="Tiempo habitual entre citas">
+              <Field label="Tiempo para cambiar de clínica">
                 <IntegerInput value={f.defaultTravelMin} onChange={(v) => set('defaultTravelMin', v)} unit="min" />
               </Field>
             </div>
@@ -103,7 +103,7 @@ export function AgendaSettings() {
             </Field>
             <Notice tone="warning" icon={<BellOff className="size-5" />} title="Notificaciones del teléfono: no configuradas">
               Los recordatorios se muestran dentro de la app. Enviar notificaciones a la pantalla bloqueada requeriría un servidor de notificaciones, que esta versión no usa.
-              Para recibir una alerta del iPhone, usa “Agregar a Calendario” en cada visita.
+              Para recibir una alerta del teléfono, usa “Agregar a Calendario” en cada cita.
             </Notice>
           </Card>
         </Section>

@@ -181,7 +181,7 @@ export function ConsultationEditor({ consultationId, mode }: { consultationId: s
       if (appt && appt.status === 'in_progress') {
         const others = appt.consultationIds.filter((id) => id !== c.id).map((id) => tables.consultations.get(id));
         if (others.every((o) => !o || o.status !== 'draft')) {
-          const done = await confirmDialog({ title: 'Visita', message: '¿Marcar la visita como completada?', confirmLabel: 'Sí, completada', cancelLabel: 'Todavía no' });
+          const done = await confirmDialog({ title: 'Cita', message: '¿Marcar la cita como completada?', confirmLabel: 'Sí, completada', cancelLabel: 'Todavía no' });
           if (done) await update('appointments', appt.id, (cur) => ({ ...cur, status: 'completed', statusLog: [...cur.statusLog, { status: 'completed', at: nowISO() }] }));
         }
       }

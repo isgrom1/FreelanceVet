@@ -41,7 +41,7 @@ export function DemoDataSettings() {
       <PageHeader title="Datos de demostración" back="/mas" />
       <Page>
         <Notice tone="info">
-          Para conocer la app sin usar datos reales, puedes cargar tutores, pacientes, visitas, consultas, recetas y cobros de ejemplo. Todos aparecen con la etiqueta DEMO y se
+          Para conocer la app sin usar datos reales, puedes cargar tutores, pacientes, citas, consultas, recetas y cobros de ejemplo. Todos aparecen con la etiqueta DEMO y se
           eliminan con un toque. No registres atenciones reales en pacientes de demostración.
         </Notice>
         <Card className="space-y-3">

@@ -24,7 +24,7 @@ export const CONTACT_PREF = { call: 'Llamada', whatsapp: 'WhatsApp', email: 'Cor
 export const APPT_STATUS: Record<AppointmentStatus, string> = {
   pending: 'Pendiente',
   confirmed: 'Confirmada',
-  en_route: 'En camino',
+  en_route: 'En espera',
   in_progress: 'En atención',
   completed: 'Completada',
   cancelled: 'Cancelada',
@@ -148,12 +148,12 @@ export const CHARGE_CATEGORY: Record<ChargeCategory, string> = {
   fee: 'Honorarios',
   medication: 'Medicamentos',
   supply: 'Insumos',
-  travel: 'Traslado',
+  travel: 'Movilización',
   other: 'Otros',
 };
 
 export const EXPENSE_CATEGORY: Record<ExpenseCategory, string> = {
-  travel: 'Traslado',
+  travel: 'Movilización',
   fuel: 'Combustible',
   tolls_parking: 'Peajes y estacionamiento',
   medication: 'Medicamentos',

@@ -168,7 +168,7 @@ export function TutorDetail() {
 
         <div className="grid grid-cols-2 gap-2">
           <LinkButton to={`/agenda/nueva?tutorId=${tutor.id}`} variant="soft" icon={<CalendarPlus className="size-4" />}>
-            Agendar visita
+            Agendar cita
           </LinkButton>
           <LinkButton to={`/finanzas/cobros/nuevo?tutorId=${tutor.id}`} variant="soft" icon={<Receipt className="size-4" />}>
             Nuevo cobro
@@ -219,9 +219,9 @@ export function TutorDetail() {
           )}
         </Section>
 
-        <Section title="Visitas">
+        <Section title="Citas">
           {appts.length === 0 ? (
-            <p className="px-1 text-sm text-ink-500">Sin visitas registradas.</p>
+            <p className="px-1 text-sm text-ink-500">Sin citas registradas.</p>
           ) : (
             <List>
               {appts.slice(0, 8).map((a) => (

@@ -108,17 +108,19 @@ describe('duplicados y agenda', () => {
     expect(findTutorDuplicates(tables(), { fullName: 'Pedro Soto', phone: '+56911112222' })).toHaveLength(0);
   });
 
-  it('detecta superposición y traslado insuficiente entre visitas', async () => {
+  it('detecta superposición y poco tiempo para cambiar de clínica', async () => {
     await freshAccount();
     const t = await makeTutor();
     const p = await makePatient(t.id);
     const day = addDays(todayISO(), 1);
+    const clinic = await insert('clinics', { name: 'Clínica A', street: 'Y 2', hours: [], active: true });
     await insert('appointments', {
       tutorId: t.id,
       patientIds: [p.id],
       start: fromLocalDateTime(day, '10:00')!,
       durationMin: 60,
       address: { street: 'X 1' },
+      clinicId: clinic.id,
       visitType: 'consultation',
       status: 'pending',
       statusLog: [],
@@ -127,7 +129,10 @@ describe('duplicados y agenda', () => {
     const overlap = scheduleIssues(tables(), settings(), { start: fromLocalDateTime(day, '10:30')!, durationMin: 30 });
     expect(overlap.some((i) => i.level === 'error')).toBe(true);
     const tight = scheduleIssues(tables(), settings(), { start: fromLocalDateTime(day, '11:05')!, durationMin: 30, travelMin: 20 });
-    expect(tight.some((i) => /traslado/.test(i.message))).toBe(true);
+    expect(tight.some((i) => /cambiar de clínica/.test(i.message))).toBe(true);
+    // En la misma clínica no hace falta margen.
+    const sameClinic = scheduleIssues(tables(), settings(), { start: fromLocalDateTime(day, '11:05')!, durationMin: 30, travelMin: 20, clinicId: clinic.id });
+    expect(sameClinic).toHaveLength(0);
     const ok = scheduleIssues(tables(), settings(), { start: fromLocalDateTime(day, '12:00')!, durationMin: 30, travelMin: 20 });
     expect(ok).toHaveLength(0);
   });

@@ -118,7 +118,7 @@ export async function prescriptionPdf(id: string): Promise<Blob> {
     ['Microchip', r.patientSnap.microchip],
     ['Tutor/a', r.tutorSnap.fullName],
     ['RUT', r.tutorSnap.rut],
-    ['Domicilio', r.tutorSnap.address],
+    ['Dirección', r.tutorSnap.address],
   ]);
   w.heading('Indicaciones (Rp.)');
   r.items.forEach((it, idx) => {

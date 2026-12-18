@@ -56,12 +56,12 @@ export function HomeSettings() {
 
   return (
     <>
-      <PageHeader title="Domicilio y rutas" back="/mas" />
+      <PageHeader title="Punto de partida y rutas" back="/mas" />
       <Page>
-        <Section title="Tu domicilio" description="Punto de partida y regreso de tus recorridos. Se guarda cifrado en este dispositivo; para ubicarlo en el mapa solo se envía la dirección a OpenStreetMap si tocas «Buscar».">
+        <Section title="Tu punto de partida" description="Normalmente tu casa: desde ahí sales a la primera clínica y vuelves. Se guarda cifrado en este dispositivo; para ubicarlo en el mapa solo se envía la dirección a OpenStreetMap si tocas «Buscar».">
           <Card className="space-y-4">
             <AddressFields value={address} onChange={(v) => setAddress({ street: v.street, comuna: v.comuna ?? '', city: v.city ?? '' })} showLabel={false} />
-            <LocationPicker value={loc} onChange={setLoc} addressQuery={clinicAddress(address)} label="Domicilio" color="#3c4847" />
+            <LocationPicker value={loc} onChange={setLoc} addressQuery={clinicAddress(address)} label="Punto de partida" color="#3c4847" />
           </Card>
         </Section>
         <Section title="Cálculo de trayectos" description="Sin servicios pagados, la app estima la distancia por calle como la línea recta multiplicada por un factor, y el tiempo con una velocidad promedio. El tráfico real lo ves al abrir la ruta en Google Maps.">
@@ -74,7 +74,7 @@ export function HomeSettings() {
                 <DecimalInput value={factor} onChange={setFactor} />
               </Field>
             </div>
-            <Field label="Hora habitual de salida" hint="Si la primera visita tiene hora comprometida, la app calcula a qué hora salir.">
+            <Field label="Hora habitual de salida" hint="Si la primera clínica tiene hora comprometida, la app calcula a qué hora salir.">
               <TimeInput value={dayStart} onChange={setDayStart} />
             </Field>
             <Switch checked={returnHome} onChange={setReturnHome} label="Incluir el regreso a casa" />

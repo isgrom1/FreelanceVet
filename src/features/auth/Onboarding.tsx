@@ -67,7 +67,7 @@ export function Onboarding() {
   return (
     <AuthLayout
       title="Bienvenida"
-      subtitle="Herramienta privada para gestionar tus visitas, fichas clínicas, recetas y cobros desde el teléfono."
+      subtitle="Herramienta privada para tus pacientes de distintas clínicas: fichas clínicas, recetas, cobros y la ruta del día."
     >
       {showInstall && <InstallGuide />}
       <div className="card divide-y divide-sand-200">
@@ -211,7 +211,7 @@ function PinSetup({ onDone }: { onDone: () => void }) {
     }
   };
   return (
-    <AuthLayout title="Desbloqueo rápido con PIN" subtitle="Opcional, recomendado para el uso diario durante las visitas.">
+    <AuthLayout title="Desbloqueo rápido con PIN" subtitle="Opcional, recomendado para el uso diario durante la jornada.">
       <Notice tone="info" icon={<CircleCheck className="size-5" />}>
         Con el PIN desbloqueas la app en segundos. Por seguridad, se pedirá la contraseña completa cada 14 días o después de 5 intentos fallidos. La
         protección de tu iPhone (código o Face ID) sigue siendo fundamental.

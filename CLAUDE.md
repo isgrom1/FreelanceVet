@@ -57,3 +57,8 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 - Etapa 3: compromisos del correo con un Google Apps Script en la cuenta de la usuaria (resumen diario), sin IA. Isaac lo eligió.
 - La usuaria es especialista en nefrología: posibles mejoras propias (etapa IRIS, SDMA, presión arterial) si ella las pide.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.
+- Idea de Isaac para ofrecer la app a más profesionales (18-12-2026; aún no se implementa ni se planifica): una
+  bienvenida con pantallas deslizables donde cada persona arma su perfil (profesión, por ejemplo médico veterinario
+  o médico general; especialidad elegida de una lista; si atiende a domicilio o en clínicas), y la app muestra solo
+  lo que le sirve. Permitiría juntar esta app y DaniVet en una sola. Es un cambio grande: conversarlo con Isaac antes.
+  Cobrar o vender la app requiere su autorización explícita (ver reglas).

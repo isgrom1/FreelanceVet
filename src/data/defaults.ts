@@ -10,7 +10,7 @@ export const DASHBOARD_SECTIONS = [
   { key: 'controls', label: 'Controles y tratamientos próximos' },
   { key: 'preventive', label: 'Vacunas y desparasitaciones' },
   { key: 'payments', label: 'Pagos pendientes' },
-  { key: 'upcoming', label: 'Próximas visitas' },
+  { key: 'upcoming', label: 'Próximas citas' },
   { key: 'recent', label: 'Pacientes recientes' },
   { key: 'inventory', label: 'Inventario (stock y vencimientos)' },
 ] as const;
@@ -21,7 +21,7 @@ export function defaultSettings(): NewEntity<'settings'> {
   const s: NewEntity<'settings'> = {
     id: 'settings',
     dashboard: { order: DASHBOARD_SECTIONS.map((s) => s.key), hidden: [] },
-    agenda: { defaultDurationMin: 60, defaultTravelMin: 20, dayStart: '08:00', dayEnd: '20:00', weekStartsOn: 1 },
+    agenda: { defaultDurationMin: 30, defaultTravelMin: 20, dayStart: '08:00', dayEnd: '20:00', weekStartsOn: 1 },
     reminders: { vaccineDaysAhead: 30, dewormingDaysAhead: 15, controlDaysAhead: 7, overdueWindowDays: 180 },
     security: { autoLockMinutes: 15 },
     paymentMethods: [

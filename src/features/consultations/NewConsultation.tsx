@@ -141,7 +141,7 @@ export function NewConsultation() {
               <label className="flex min-h-11 items-center gap-3">
                 <input type="checkbox" className="size-5 accent-brand-700" checked={linkAppt} onChange={(e) => setLinkAppt(e.target.checked)} />
                 <span>
-                  Vincular con la visita de hoy a las <strong>{formatTime(apptToday.start)}</strong>
+                  Vincular con la cita de hoy a las <strong>{formatTime(apptToday.start)}</strong>
                 </span>
               </label>
             </Card>
@@ -176,9 +176,9 @@ export function NewConsultation() {
             Paciente nuevo
           </LinkButton>
         </div>
-        <Section title="Visitas de hoy">
+        <Section title="Citas de hoy">
           {todays.length === 0 ? (
-            <p className="px-1 text-sm text-ink-500">No hay visitas pendientes hoy. Puedes iniciar una atención sin cita buscando al paciente.</p>
+            <p className="px-1 text-sm text-ink-500">No hay citas pendientes hoy. Puedes iniciar una atención sin cita buscando al paciente.</p>
           ) : (
             <List>
               {todays.map((a) => (

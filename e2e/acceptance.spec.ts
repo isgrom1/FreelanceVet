@@ -30,7 +30,7 @@ const TUTOR = 'Carolina Fuentes Rojas';
 const PHONE = '9 8765 4321';
 const MED = 'Antiinflamatorio de prueba';
 
-test('flujo completo de la veterinaria a domicilio', async ({ page, context, browser }, testInfo) => {
+test('flujo completo de la veterinaria', async ({ page, context, browser }, testInfo) => {
   const pageErrors: string[] = [];
   const watch = (p: Page) => p.on('pageerror', (e) => pageErrors.push(e.message));
   watch(page);
@@ -49,7 +49,7 @@ test('flujo completo de la veterinaria a domicilio', async ({ page, context, bro
     await page.getByRole('link', { name: 'Nuevo' }).click();
     await page.getByRole('button', { name: 'Guardar tutor' }).click();
     await expect(page.getByText('Ingresa el nombre completo')).toBeVisible();
-    await expect(page.getByText('El teléfono es necesario para coordinar las visitas')).toBeVisible();
+    await expect(page.getByText('El teléfono es necesario para coordinar las citas')).toBeVisible();
     await page.locator('#t-phone').fill('123');
     await page.locator('#t-rut').fill('11.111.111-2');
     await expect(page.getByText('Teléfono no válido (ej.: +56 9 1234 5678)')).toBeVisible();
@@ -64,7 +64,7 @@ test('flujo completo de la veterinaria a domicilio', async ({ page, context, bro
     await page.getByRole('radio', { name: 'WhatsApp' }).click();
     await page.getByLabel('Calle y número').fill('Av. Apoquindo 4500, depto 1203');
     await page.getByLabel('Comuna').fill('Las Condes');
-    await page.getByLabel('Indicaciones para llegar').fill('Conserjería; perro en la terraza');
+    await page.getByLabel('Referencias').fill('Conserjería; perro en la terraza');
     await page.getByRole('button', { name: 'Guardar tutor' }).click();
     await expectToast(page, 'Tutor registrado');
     await expect(page.getByRole('heading', { name: TUTOR })).toBeVisible();
@@ -116,25 +116,23 @@ test('flujo completo de la veterinaria a domicilio', async ({ page, context, bro
   });
 
   let apptUrl = '';
-  await test.step('6. Agendar la visita para ambos', async () => {
+  await test.step('6. Agendar la cita para ambos', async () => {
     await menu(page, 'Tutores');
     await page.getByRole('link', { name: new RegExp(TUTOR) }).click();
     await expect(page.getByText('Mascotas (2)')).toBeVisible();
-    await page.getByRole('link', { name: 'Agendar visita' }).click();
+    await page.getByRole('link', { name: 'Agendar cita' }).click();
     await page.getByRole('checkbox', { name: /Toby/ }).check();
     await page.getByRole('checkbox', { name: /Mora/ }).check();
     await page.locator('input[type="date"]').first().fill(tomorrow);
     await page.locator('input[type="time"]').fill('10:00');
     await page.getByLabel('Duración estimada').fill('60');
-    await page.getByLabel('Traslado previo').fill('25');
     await page.getByPlaceholder('Vacunación anual, control de otitis…').fill('Vacunación anual y control de oídos');
-    await expect(page.getByLabel('Calle y número')).toHaveValue('Av. Apoquindo 4500, depto 1203');
+    await expect(page.getByText('Aún no registras clínicas.', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Agendar', exact: true }).click();
-    await expectToast(page, 'Visita agendada');
+    await expectToast(page, 'Cita agendada');
     apptUrl = page.url();
     await expect(page.getByRole('button', { name: 'Pendiente' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('a[href^="https://wa.me/56987654321"]').first()).toBeVisible();
-    await expect(page.locator('a[href*="google.com/maps"]').first()).toBeVisible();
     await shot(page, testInfo, '07-visita');
 
     // Conflicto: otra visita a la misma hora muestra la superposición.
@@ -256,7 +254,7 @@ test('flujo completo de la veterinaria a domicilio', async ({ page, context, bro
     await page.getByRole('button', { name: /6\. Cierre/ }).click();
     await page.getByRole('link', { name: 'Cobro', exact: true }).click();
     await expect(page.getByText('Paciente: Toby')).toBeVisible();
-    await page.getByLabel('Descripción ítem 1').fill('Consulta a domicilio');
+    await page.getByLabel('Descripción ítem 1').fill('Consulta');
     await page.getByLabel('Precio unitario').first().fill('35000');
     await page.getByRole('button', { name: 'Agregar ítem' }).click();
     await page.getByLabel('Descripción ítem 2').fill('Vacuna antirrábica');
@@ -290,7 +288,7 @@ test('flujo completo de la veterinaria a domicilio', async ({ page, context, bro
     await page.getByRole('button', { name: 'Finalizar consulta' }).click();
     await dialog(page, 'Finalizar consulta').getByRole('button', { name: 'Finalizar' }).click();
     await expectToast(page, 'Consulta finalizada');
-    await dialog(page, 'Visita').getByRole('button', { name: 'Sí, completada' }).click();
+    await dialog(page, 'Cita').getByRole('button', { name: 'Sí, completada' }).click();
     await expect(page.getByText('Registros vinculados')).toBeVisible();
     await expect(page.getByRole('link', { name: `Receta: ${MED}` })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Vacuna: Antirrábica' })).toBeVisible();

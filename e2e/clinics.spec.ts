@@ -46,8 +46,8 @@ test('clínicas, pacientes por clínica, ruta del día y cobro del mes', async (
   await page.route(/openstreetmap\.org/, (r) => r.abort());
   await createAccount(page);
 
-  await test.step('Domicilio como punto de partida', async () => {
-    await menu(page, /Domicilio y rutas/);
+  await test.step('Casa como punto de partida', async () => {
+    await menu(page, /Punto de partida y rutas/);
     await page.getByLabel('Calle y número').fill('Mi casa 1');
     await page.getByLabel('Pegar coordenadas o enlace de Google Maps').fill(HOME);
     await expect(page.getByText(/Ubicación guardada/)).toBeVisible();
@@ -98,6 +98,20 @@ test('clínicas, pacientes por clínica, ruta del día y cobro del mes', async (
     await expect(page.getByTestId('month-fees')).toContainText('Bruto (0 ×');
     await page.getByRole('radio', { name: /Atenciones \(1\)/ }).click();
     await expect(page.getByRole('link', { name: /Rocco/ })).toBeVisible();
+  });
+
+  await test.step('Cita en la clínica del paciente', async () => {
+    await menu(page, 'Tutores');
+    await page.getByRole('link', { name: /Pamela Ruiz/ }).click();
+    await page.getByRole('link', { name: 'Agendar cita' }).click();
+    await page.getByRole('checkbox', { name: /Rocco/ }).check();
+    await expect(page.getByLabel('Clínica de la cita').locator('option:checked')).toHaveText('Clínica Cerca');
+    await expect(page.getByLabel('Calle y número')).toHaveCount(0);
+    await page.locator('input[type="time"]').fill('11:00');
+    await page.getByRole('button', { name: 'Agendar', exact: true }).click();
+    await expectToast(page, 'Cita agendada');
+    await expect(page.getByRole('link', { name: 'Clínica Cerca' })).toBeVisible();
+    await expect(page.getByText(/traslado/i)).toHaveCount(0);
   });
 
   await test.step('Ruta del día: orden sugerido, cambio manual y Google Maps', async () => {

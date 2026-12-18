@@ -54,7 +54,7 @@ export function MoreMenu() {
         <Section title="Clínica">
           <List>
             <ListRow to="/buscar" leading={<I><Search className="size-5" /></I>} title="Buscar" />
-            <ListRow to="/ruta" leading={<I><Route className="size-5" /></I>} title="Ruta del día" subtitle="Orden de visitas, distancias y mapa" />
+            <ListRow to="/ruta" leading={<I><Route className="size-5" /></I>} title="Ruta del día" subtitle="Orden de las clínicas, distancias y mapa" />
             <ListRow to="/agenda" leading={<I><CalendarDays className="size-5" /></I>} title="Agenda de citas" />
             <ListRow to="/tutores" leading={<I><UsersRound className="size-5" /></I>} title="Tutores" />
             <ListRow to="/preventivo" leading={<I><Syringe className="size-5" /></I>} title="Vacunas y desparasitaciones pendientes" />
@@ -73,7 +73,7 @@ export function MoreMenu() {
           <List>
             <ListRow to="/ajustes/perfil" leading={<I><UserRound className="size-5" /></I>} title="Perfil profesional" subtitle="Datos, logo y firma para documentos" />
             <ListRow to="/ajustes/servicios" leading={<I><Tags className="size-5" /></I>} title="Servicios y precios" />
-            <ListRow to="/ajustes/domicilio" leading={<I><House className="size-5" /></I>} title="Domicilio y rutas" subtitle="Punto de partida y cálculo de trayectos" />
+            <ListRow to="/ajustes/domicilio" leading={<I><House className="size-5" /></I>} title="Punto de partida y rutas" subtitle="Tu casa y el cálculo de trayectos" />
             <ListRow to="/ajustes/agenda" leading={<I><CalendarCog className="size-5" /></I>} title="Agenda y recordatorios" />
             <ListRow to="/ajustes/especies" leading={<I><PawPrint className="size-5" /></I>} title="Especies y rangos de referencia" />
             <ListRow to="/ajustes/medicamentos" leading={<I><Pill className="size-5" /></I>} title="Medicamentos frecuentes" />

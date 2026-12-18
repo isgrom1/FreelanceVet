@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Ban, CalendarPlus, Car, CheckCheck, Clock, MessageCircle, Pencil, Receipt, Stethoscope, Trash2 } from 'lucide-react';
+import { Ban, CalendarPlus, CheckCheck, Clock, MessageCircle, Pencil, Receipt, Stethoscope, Trash2 } from 'lucide-react';
 import { PageHeader, Page } from '@/components/layout';
 import { ActionLink, Button, LinkButton } from '@/components/Button';
 import { Badge, Card, KeyValue, List, ListRow, Notice, Section } from '@/components/Card';
@@ -24,6 +24,7 @@ import { startConsultation } from '@/features/consultations/actions';
 import { appointmentIcs, apptEnd } from './selectors';
 import { capitalizeFirst } from '@/lib/text';
 import { DEFAULT_APP_NAME } from '@/lib/platform';
+import { ClinicDot } from '@/features/clinics/ClinicDot';
 
 const FLOW: AppointmentStatus[] = ['pending', 'confirmed', 'en_route', 'in_progress', 'completed'];
 
@@ -51,6 +52,7 @@ export function AppointmentDetail() {
   const patients = a.patientIds.map((pid) => tables.patients.get(pid)).filter((p): p is NonNullable<typeof p> => !!p);
   const consultations = a.consultationIds.map((cid) => tables.consultations.get(cid)).filter((c): c is NonNullable<typeof c> => !!c);
   const appName = profile?.appName || DEFAULT_APP_NAME;
+  const clinic = a.clinicId ? tables.clinics.get(a.clinicId) : undefined;
 
   const setStatus = async (status: AppointmentStatus) => {
     try {
@@ -108,7 +110,7 @@ export function AppointmentDetail() {
   const exportCalendar = async () => {
     const ics = appointmentIcs(tables, settings, a, appName);
     const blob = new Blob([ics], { type: 'text/calendar' });
-    const name = `visita-${formatDate(a.start).replace(/\//g, '-')}.ics`;
+    const name = `cita-${formatDate(a.start).replace(/\//g, '-')}.ics`;
     try {
       const r = await shareFile(blob, name);
       if (r === 'unsupported') downloadFile(blob, name);
@@ -121,14 +123,14 @@ export function AppointmentDetail() {
     }
   };
 
-  const reminderText = `Hola ${tutor?.fullName.split(' ')[0] ?? ''}, le recuerdo la visita veterinaria${patients.length ? ` para ${patients.map((p) => p.name).join(' y ')}` : ''} el ${formatDate(a.start, 'long')} a las ${formatTime(a.start)}. Saludos, ${profile?.fullName ?? ''}.`;
+  const reminderText = `Hola ${tutor?.fullName.split(' ')[0] ?? ''}, le recuerdo la hora veterinaria${patients.length ? ` de ${patients.map((p) => p.name).join(' y ')}` : ''}${clinic ? ` en ${clinic.name}` : ''} el ${formatDate(a.start, 'long')} a las ${formatTime(a.start)}. Saludos, ${profile?.fullName ?? ''}.`;
 
   const markCompleted = async () => {
     const b = batch();
     b.update('appointments', a.id, (cur) => ({ ...cur, status: 'completed', statusLog: [...cur.statusLog, { status: 'completed', at: nowISO() }] }));
     try {
       await b.commit();
-      toast.success('Visita completada');
+      toast.success('Cita completada');
     } catch (e) {
       toast.error(friendlyError(e));
     }
@@ -154,7 +156,6 @@ export function AppointmentDetail() {
               <p className="text-lg font-bold">{capitalizeFirst(formatDate(a.start, 'long'))}</p>
               <p className="flex items-center gap-1 text-[15px] text-ink-600">
                 <Clock className="size-4" /> {formatTime(a.start)}–{formatTime(apptEnd(a))} ({a.durationMin} min)
-                {a.travelMin !== undefined && ` · traslado ${a.travelMin} min`}
               </p>
             </div>
             <Badge tone={APPT_STATUS_TONE[a.status]}>{APPT_STATUS[a.status]}</Badge>
@@ -167,7 +168,7 @@ export function AppointmentDetail() {
         </Card>
 
         {a.status !== 'cancelled' && (
-          <Section title="Estado de la visita">
+          <Section title="Estado de la cita">
             <div className="grid grid-cols-5 gap-1">
               {FLOW.map((s, i) => (
                 <button
@@ -211,7 +212,7 @@ export function AppointmentDetail() {
         )}
         {a.status === 'in_progress' && consultations.length > 0 && consultations.every((c) => c.status !== 'draft') && (
           <Button block variant="soft" icon={<CheckCheck className="size-5" />} onClick={markCompleted}>
-            Marcar visita como completada
+            Marcar cita como completada
           </Button>
         )}
 
@@ -240,13 +241,27 @@ export function AppointmentDetail() {
           </Card>
         </Section>
 
-        <Section title="Dirección">
-          <Card className="space-y-2">
-            <p className="text-[15px] font-medium">{addressText(a.address) || 'Sin dirección'}</p>
-            {a.address.directions && <p className="whitespace-pre-wrap rounded-lg bg-sand-100 p-2 text-sm">{a.address.directions}</p>}
-            <MapLinks address={a.address} />
-          </Card>
-        </Section>
+        {clinic ? (
+          <Section title="Clínica">
+            <Card className="space-y-2">
+              <Link to={`/clinicas/${clinic.id}`} className="flex items-center gap-2 text-[15px] font-semibold text-ink-900">
+                <ClinicDot clinic={clinic} />
+                {clinic.name}
+              </Link>
+              {addressText(clinic) && <p className="text-sm text-ink-600">{addressText(clinic)}</p>}
+              <MapLinks address={clinic} />
+            </Card>
+          </Section>
+        ) : (
+          addressText(a.address) && (
+            <Section title="Lugar">
+              <Card className="space-y-2">
+                <p className="text-[15px] font-medium">{addressText(a.address)}</p>
+                <MapLinks address={a.address} />
+              </Card>
+            </Section>
+          )
+        )}
 
         <Card>
           <dl className="divide-y divide-sand-100">
@@ -263,9 +278,6 @@ export function AppointmentDetail() {
           </Button>
           <LinkButton to={`/finanzas/cobros/nuevo?appointmentId=${a.id}`} variant="secondary" icon={<Receipt className="size-4" />}>
             Cobrar
-          </LinkButton>
-          <LinkButton to={`/finanzas/gastos/nuevo?appointmentId=${a.id}&categoria=travel`} variant="secondary" icon={<Car className="size-4" />}>
-            Gasto de traslado
           </LinkButton>
           {a.status !== 'cancelled' ? (
             <Button variant="secondary" className="text-red-700" icon={<Ban className="size-4" />} onClick={cancel}>
