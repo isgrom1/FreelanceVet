@@ -65,7 +65,7 @@ test('la app instalada se actualiza sola sin perder datos', async ({ page }, tes
   });
 
   await test.step('después de actualizar se muestran las novedades una sola vez', async () => {
-    // Simula que el teléfono tenía la versión 1.0.0.
+    // Simula que el teléfono tenía una versión anterior a la primera publicada.
     await page.evaluate(
       () =>
         new Promise<void>((resolve, reject) => {
@@ -73,7 +73,7 @@ test('la app instalada se actualiza sola sin perder datos', async ({ page }, tes
           r.onerror = () => reject(r.error);
           r.onsuccess = () => {
             const tx = r.result.transaction('meta', 'readwrite');
-            tx.objectStore('meta').put({ key: 'lastSeenVersion', value: '1.0.0' });
+            tx.objectStore('meta').put({ key: 'lastSeenVersion', value: '0.0.1' });
             tx.oncomplete = () => {
               r.result.close();
               resolve();
@@ -85,7 +85,7 @@ test('la app instalada se actualiza sola sin perder datos', async ({ page }, tes
     await unlock(page);
     const news = dialog(page, /se actualizó/);
     await expect(news).toBeVisible();
-    await expect(news).toContainText('La app se actualiza sola');
+    await expect(news).toContainText('Ruta del día');
     await news.getByRole('button', { name: 'Entendido' }).click();
     await page.reload();
     await unlock(page);
