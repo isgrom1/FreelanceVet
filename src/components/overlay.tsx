@@ -38,9 +38,20 @@ export function Sheet({
     openSheets++;
     document.body.style.overflow = 'hidden';
     const prev = document.activeElement as HTMLElement | null;
+    // Foco inicial en el primer campo, salvo que la usuaria ya haya tocado o escrito dentro de la hoja
+    // (si no, el cursor saltaría al primer campo mientras escribe en otro).
+    let touched = false;
+    const markTouched = () => {
+      touched = true;
+    };
+    const p = panel.current;
+    p?.addEventListener('pointerdown', markTouched);
+    p?.addEventListener('keydown', markTouched);
+    p?.addEventListener('focusin', markTouched);
     const t = setTimeout(() => {
-      const first = panel.current?.querySelector<HTMLElement>('input, textarea, select, button:not([data-close])');
-      (first ?? panel.current)?.focus({ preventScroll: true });
+      if (touched || (p && p.contains(document.activeElement) && document.activeElement !== p)) return;
+      const first = p?.querySelector<HTMLElement>('input, textarea, select, button:not([data-close])');
+      (first ?? p)?.focus({ preventScroll: true });
     }, 50);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current();
@@ -48,6 +59,9 @@ export function Sheet({
     window.addEventListener('keydown', onKey);
     return () => {
       clearTimeout(t);
+      p?.removeEventListener('pointerdown', markTouched);
+      p?.removeEventListener('keydown', markTouched);
+      p?.removeEventListener('focusin', markTouched);
       window.removeEventListener('keydown', onKey);
       openSheets--;
       if (openSheets <= 0) document.body.style.overflow = '';

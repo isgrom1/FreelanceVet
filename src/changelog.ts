@@ -12,6 +12,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.1',
+    date: '2026-12-18',
+    items: ['Al abrir una ventana emergente y empezar a escribir de inmediato, el cursor ya no salta al primer campo.'],
+  },
+  {
     version: '0.1.0',
     date: '2026-12-18',
     items: [
