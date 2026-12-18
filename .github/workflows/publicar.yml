@@ -37,13 +37,15 @@ jobs:
           E2E_UPDATE: '1'
       - name: Guardar resultados y capturas
         if: always()
+        # Si se agota la cuota de almacenamiento de la cuenta, no debe bloquear la publicación.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: resultados-pruebas
           path: |
             test-results/
             e2e/.artifacts/
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: ignore
 
   estado-pages:
@@ -137,6 +139,8 @@ jobs:
           E2E_BASE_URL: ${{ needs.publicar.outputs.url }}
       - name: Guardar resultados y capturas
         if: always()
+        # Si se agota la cuota de almacenamiento de la cuenta, no debe bloquear la publicación.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: verificacion-url-publicada
