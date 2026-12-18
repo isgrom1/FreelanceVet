@@ -21,8 +21,8 @@ export async function loadDemoData(): Promise<void> {
   const b = batch();
   const pro = t.profile.get('profile')?.fullName ?? 'Profesional';
 
-  const srvConsult = b.insert('services', { ...D, name: 'Consulta a domicilio (DEMO)', category: 'fee', priceCLP: 30000, durationMin: 60, active: true });
-  const srvTravel = b.insert('services', { ...D, name: 'Recargo por traslado (DEMO)', category: 'travel', priceCLP: 5000, active: true });
+  const srvConsult = b.insert('services', { ...D, name: 'Consulta (DEMO)', category: 'fee', priceCLP: 30000, durationMin: 30, active: true });
+  const srvPressure = b.insert('services', { ...D, name: 'Medición de presión arterial (DEMO)', category: 'fee', priceCLP: 5000, durationMin: 15, active: true });
 
   const maria = b.insert('tutors', {
     ...D,
@@ -240,14 +240,14 @@ export async function loadDemoData(): Promise<void> {
     consultationId: cons.id,
     date: addDays(today, -20),
     items: [
-      { id: newId(), serviceId: srvConsult.id, description: 'Consulta a domicilio (DEMO)', category: 'fee', qty: 1, unitPriceCLP: 30000, discountCLP: 0 },
-      { id: newId(), serviceId: srvTravel.id, description: 'Recargo por traslado (DEMO)', category: 'travel', qty: 1, unitPriceCLP: 5000, discountCLP: 0 },
+      { id: newId(), serviceId: srvConsult.id, description: 'Consulta (DEMO)', category: 'fee', qty: 1, unitPriceCLP: 30000, discountCLP: 0 },
+      { id: newId(), serviceId: srvPressure.id, description: 'Medición de presión arterial (DEMO)', category: 'fee', qty: 1, unitPriceCLP: 5000, discountCLP: 0 },
     ],
     discountCLP: 0,
     voided: false,
   });
   b.insert('payments', { ...D, chargeId: charge.id, tutorId: jorge.id, date: addDays(today, -20), amountCLP: 20000, methodId: 'transfer', methodName: 'Transferencia', voided: false });
-  b.insert('expenses', { ...D, date: addDays(today, -20), category: 'travel', description: 'Traslado de ejemplo (DEMO)', amountCLP: 3500, km: 12 });
+  b.insert('expenses', { ...D, date: addDays(today, -20), category: 'travel', description: 'Bencina entre clínicas (DEMO)', amountCLP: 3500, km: 12 });
   const item = b.insert('inventoryItems', { ...D, name: 'Producto de ejemplo (DEMO)', category: 'vaccine', unit: 'dosis', minStock: 3, active: true });
   const lot = b.insert('inventoryLots', { ...D, itemId: item.id, lotNumber: 'DEMO-001', expiryDate: addDays(today, 200) });
   b.insert('inventoryMovements', { ...D, itemId: item.id, lotId: lot.id, date: addDays(today, -60), type: 'in', quantity: 2 });

@@ -61,7 +61,7 @@ export function AgendaSettings() {
               <Field label="Duración habitual de visita">
                 <IntegerInput value={f.defaultDurationMin} onChange={(v) => set('defaultDurationMin', v)} unit="min" />
               </Field>
-              <Field label="Traslado habitual entre visitas">
+              <Field label="Tiempo habitual entre citas">
                 <IntegerInput value={f.defaultTravelMin} onChange={(v) => set('defaultTravelMin', v)} unit="min" />
               </Field>
             </div>
@@ -79,10 +79,10 @@ export function AgendaSettings() {
                 <option value="0">Domingo</option>
               </Select>
             </Field>
-            <Field label="Tarifa por kilómetro (opcional)" hint="Para calcular gastos de traslado a partir de los km.">
+            <Field label="Tarifa por kilómetro (opcional)" hint="Para calcular el gasto en bencina a partir de los km.">
               <MoneyInput value={f.kmRate} onChange={(v) => set('kmRate', v)} aria-label="Tarifa por kilómetro" />
             </Field>
-            <Notice tone="neutral">Las estimaciones automáticas de tiempo de traslado requieren un proveedor de mapas, que no está configurado. Los tiempos se registran manualmente en cada cita.</Notice>
+            <Notice tone="neutral">El tiempo de viaje entre clínicas se calcula en Ruta del día, con el mapa.</Notice>
           </Card>
         </Section>
         <Section title="Recordatorios en Inicio (días de anticipación)">

@@ -263,7 +263,7 @@ export function TutorForm() {
             </Button>
           }
         >
-          {f.addresses.length === 0 && <Notice tone="neutral">Sin direcciones. Agrega al menos una para las visitas a domicilio.</Notice>}
+          {f.addresses.length === 0 && <Notice tone="neutral">Sin direcciones. Es opcional.</Notice>}
           {f.addresses.map((a, i) => (
             <Card key={a.id} className="space-y-3">
               <div className="flex items-center justify-between">

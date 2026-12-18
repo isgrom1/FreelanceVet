@@ -149,7 +149,7 @@ export class PdfWriter {
         [p.rut && `RUT ${p.rut}`, p.licenseNumber && `Registro/colegiatura: ${p.licenseNumber}`].filter(Boolean).join(' · '),
         [p.phone, p.email].filter(Boolean).join(' · '),
         [p.address, p.comuna, p.city].filter(Boolean).join(', '),
-        p.serviceArea && `Atención a domicilio: ${p.serviceArea}`,
+        p.serviceArea && `Atiende en: ${p.serviceArea}`,
       ].filter(Boolean) as string[];
       for (const l of lines) this.text(l, { x: textX, size: 9, color: MUTED, maxWidth: this.contentWidth - 150 });
     }

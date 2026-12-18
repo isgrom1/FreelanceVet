@@ -74,7 +74,7 @@ export function MoreMenu() {
             <ListRow to="/ajustes/perfil" leading={<I><UserRound className="size-5" /></I>} title="Perfil profesional" subtitle="Datos, logo y firma para documentos" />
             <ListRow to="/ajustes/servicios" leading={<I><Tags className="size-5" /></I>} title="Servicios y precios" />
             <ListRow to="/ajustes/domicilio" leading={<I><House className="size-5" /></I>} title="Domicilio y rutas" subtitle="Punto de partida y cálculo de trayectos" />
-            <ListRow to="/ajustes/agenda" leading={<I><CalendarCog className="size-5" /></I>} title="Agenda, traslados y recordatorios" />
+            <ListRow to="/ajustes/agenda" leading={<I><CalendarCog className="size-5" /></I>} title="Agenda y recordatorios" />
             <ListRow to="/ajustes/especies" leading={<I><PawPrint className="size-5" /></I>} title="Especies y rangos de referencia" />
             <ListRow to="/ajustes/medicamentos" leading={<I><Pill className="size-5" /></I>} title="Medicamentos frecuentes" />
             <ListRow to="/ajustes/pautas" leading={<I><Repeat className="size-5" /></I>} title="Pautas de vacunación y desparasitación" />

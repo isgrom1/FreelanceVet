@@ -137,8 +137,8 @@ export function ProfileSettings() {
                 <TextInput value={f.city} onChange={(e) => set('city', e.target.value)} />
               </Field>
             </div>
-            <Field label="Zona de atención a domicilio">
-              <TextInput value={f.serviceArea} onChange={(e) => set('serviceArea', e.target.value)} placeholder="Ñuñoa, Providencia, La Reina…" />
+            <Field label="Lugares de atención" hint="Aparece en tus documentos.">
+              <TextInput value={f.serviceArea} onChange={(e) => set('serviceArea', e.target.value)} placeholder="Clínica Los Aromos, Clínica Ñuñoa…" />
             </Field>
           </Card>
         </Section>

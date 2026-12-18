@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.1.2',
+    date: '2026-12-18',
+    items: [
+      'Se quitaron los textos de atención a domicilio: los servicios sugeridos ahora son Consulta, Consulta de especialidad y Control, sin recargo por traslado.',
+      'En Más, la opción se llama "Agenda y recordatorios".',
+      'En tu perfil, "Lugares de atención" reemplaza a la zona de domicilio y así aparece en tus documentos.',
+    ],
+  },
+  {
     version: '0.1.1',
     date: '2026-12-18',
     items: ['Al abrir una ventana emergente y empezar a escribir de inmediato, el cursor ya no salta al primer campo.'],

@@ -60,7 +60,7 @@ export function FinanceHome() {
         <Section title="Gestión">
           <List>
             <ListRow to="/finanzas/cobros" leading={<Receipt className="size-5 text-brand-700" />} title="Cobros" subtitle="Historial y estados de pago" />
-            <ListRow to="/finanzas/gastos" leading={<Wallet className="size-5 text-brand-700" />} title="Gastos" subtitle="Traslados, insumos, combustible" />
+            <ListRow to="/finanzas/gastos" leading={<Wallet className="size-5 text-brand-700" />} title="Gastos" subtitle="Bencina, estacionamiento, insumos" />
             <ListRow to="/finanzas/presupuestos" leading={<FileText className="size-5 text-brand-700" />} title="Presupuestos" />
             <ListRow to="/finanzas/reportes" leading={<BarChart3 className="size-5 text-brand-700" />} title="Reportes y exportación CSV" />
             <ListRow to="/ajustes/servicios" leading={<Tags className="size-5 text-brand-700" />} title="Servicios y precios" />

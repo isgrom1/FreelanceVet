@@ -122,11 +122,11 @@ export function defaultTemplates(): Array<NewEntity<'templates'>> {
 }
 
 export const SUGGESTED_SERVICES: Array<{ name: string; category: 'fee' | 'travel' | 'supply' | 'medication' | 'other'; durationMin?: number }> = [
-  { name: 'Consulta a domicilio', category: 'fee', durationMin: 60 },
+  { name: 'Consulta', category: 'fee', durationMin: 30 },
+  { name: 'Consulta de especialidad', category: 'fee', durationMin: 45 },
   { name: 'Control', category: 'fee', durationMin: 30 },
   { name: 'Vacunación (aplicación)', category: 'fee', durationMin: 30 },
   { name: 'Desparasitación (aplicación)', category: 'fee', durationMin: 20 },
   { name: 'Toma de muestras', category: 'fee', durationMin: 30 },
   { name: 'Curación', category: 'fee', durationMin: 30 },
-  { name: 'Recargo por traslado', category: 'travel' },
 ];
