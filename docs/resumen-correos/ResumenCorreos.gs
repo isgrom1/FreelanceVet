@@ -76,7 +76,9 @@ function generar_(esPrueba) {
     : Math.max(ultima, ahora.getTime() - 7 * DIA_MS);
   const yo = Session.getEffectiveUser().getEmail();
 
-  const nuevos = buscarNuevos_(desdeMs, yo);
+  const encontrados = buscarNuevos_(desdeMs, yo);
+  const nuevos = encontrados.pendientes;
+  const otros = encontrados.otros;
 
   // Fechas de correos anteriores que aún no pasan (solo asunto, remitente y fecha; nunca el texto del correo).
   const hoy = inicioDelDia_(ahora).getTime();
@@ -95,7 +97,7 @@ function generar_(esPrueba) {
     props.setProperty('ultimaRevision', String(ahora.getTime()));
   }
 
-  if (!nuevos.length && !proximos.length && !CONFIG.ENVIAR_SI_NO_HAY_NADA) return;
+  if (!nuevos.length && !proximos.length && !otros.length && !CONFIG.ENVIAR_SI_NO_HAY_NADA) return;
 
   const fechaTxt = Utilities.formatDate(ahora, 'America/Santiago', 'dd-MM-yyyy');
   const asunto = (esPrueba ? '[Prueba] ' : '') + 'Resumen de correos · ' + fechaTxt +
@@ -104,7 +106,7 @@ function generar_(esPrueba) {
     to: yo,
     subject: asunto,
     name: 'Resumen de correos',
-    htmlBody: armarHtml_(proximos, nuevos, yo, hoy, esPrueba, desdeMs),
+    htmlBody: armarHtml_(proximos, nuevos, otros, yo, hoy, esPrueba, desdeMs),
   });
 }
 
@@ -115,6 +117,7 @@ function buscarNuevos_(desdeMs, yo) {
   const yoMin = yo.toLowerCase();
   const excluir = CONFIG.EXCLUIR_REMITENTES.map((x) => String(x).toLowerCase()).filter(Boolean);
   const resultado = [];
+  const otros = [];
   hilos.forEach((h) => {
     // Solo el mensaje más reciente de cada conversación que no sea tuyo.
     const mensajes = h.getMessages().filter((m) => m.getDate().getTime() >= desdeMs);
@@ -137,11 +140,15 @@ function buscarNuevos_(desdeMs, yo) {
           fecha: a.fecha,
           fragmentos: a.fragmentos,
         });
+      } else if (!automatico) {
+        // Escrito por una persona pero sin señales claras: igual se lista, para que nada se pierda.
+        otros.push({ hilo: h.getId(), asunto: recortar_(m.getSubject() || '(sin asunto)', 120), de: nombreRemitente_(de), recibido: m.getDate().getTime() });
       }
       break;
     }
   });
-  return resultado.sort((a, b) => b.recibido - a.recibido);
+  const porFecha = (a, b) => b.recibido - a.recibido;
+  return { pendientes: resultado.sort(porFecha), otros: otros.sort(porFecha) };
 }
 
 // ---------------------------------------------------------------------------
@@ -163,7 +170,7 @@ const RUIDO = /(no (?:respond|contest)as? (?:a )?este correo|correo (?:generado|
 const PREGUNTA = /¿[^?]{8,}\?/;
 
 function analizarCorreo_(asunto, cuerpo, recibido, automatico) {
-  const texto = asunto + '.\n' + limpiarCuerpo_(cuerpo);
+  const texto = asunto + '.\n' + limpiarCuerpo_(cuerpo, /^\s*(fwd?|rv|reenv)/i.test(asunto));
   const oraciones = texto.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 3);
   const hoy = inicioDelDia_(new Date()).getTime();
   let tipo = null;
@@ -187,15 +194,15 @@ function analizarCorreo_(asunto, cuerpo, recibido, automatico) {
 
 /**
  * Quita lo citado de correos anteriores («El … escribió:», líneas con «>») y acorta.
- * En los reenviados (Fwd) se conserva el correo reenviado, que es lo importante, sin su encabezado.
+ * En los reenviados (Fwd, RV) se conserva todo el correo reenviado, que es lo importante, sin su encabezado.
  */
-function limpiarCuerpo_(cuerpo) {
+function limpiarCuerpo_(cuerpo, esReenvio) {
   const lineas = cuerpo.split(/\r?\n/);
   const salida = [];
   let enEncabezado = false;
   for (let i = 0; i < lineas.length; i++) {
     const l = lineas[i];
-    if (/^\s*>/.test(l)) continue;
+    if (/^\s*>/.test(l) && !esReenvio) continue;
     if (/^\s*-{2,}.*(reenviado|forwarded)/i.test(l)) {
       enEncabezado = true;
       continue;
@@ -204,8 +211,9 @@ function limpiarCuerpo_(cuerpo) {
       if (/^\s*(de|from|date|fecha|subject|asunto|to|para|cc):/i.test(l)) continue;
       enEncabezado = false;
     }
-    if (/^\s*(El .{5,160} escribi[oó]:|On .{5,160} wrote:|-{2,}\s*(Mensaje original|Original Message))/i.test(l)) break;
-    salida.push(l);
+    // En un reenvío lo citado es justamente lo que te mandaron: no se corta.
+    if (!esReenvio && /^\s*(El .{5,160} escribi[oó]:|On .{5,160} wrote:|-{2,}\s*(Mensaje original|Original Message))/i.test(l)) break;
+    salida.push(l.replace(/^\s*(>\s?)+/, ''));
   }
   return salida.join('\n').slice(0, 5000);
 }
@@ -277,7 +285,7 @@ function etiquetaFecha_(ms, hoy) {
   return base;
 }
 
-function armarHtml_(proximos, nuevos, yo, hoy, esPrueba, desdeMs) {
+function armarHtml_(proximos, nuevos, otros, yo, hoy, esPrueba, desdeMs) {
   const enlace = (hilo) => 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(yo) + '#all/' + hilo;
   const fila = (txt) => '<p style="margin:0 0 10px">' + txt + '</p>';
   let html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1f2a29;max-width:640px">';
@@ -304,6 +312,14 @@ function armarHtml_(proximos, nuevos, yo, hoy, esPrueba, desdeMs) {
         n.fragmentos.map((f) => '<br>«' + esc_(f) + '»').join('') + '</div>';
     });
   });
+
+  if (otros.length) {
+    html += '<h2 style="font-size:17px;color:#1f5f56;margin:20px 0 8px">Otros correos de personas (' + otros.length + ')</h2>';
+    html += fila('<span style="color:#6b7675">No encontré fechas ni pedidos en estos, pero los escribió una persona: revísalos por si acaso.</span>');
+    otros.forEach((o) => {
+      html += fila('<a href="' + enlace(o.hilo) + '">' + esc_(o.asunto) + '</a> <span style="color:#6b7675">· ' + esc_(o.de) + '</span>');
+    });
+  }
 
   html += '<p style="margin:24px 0 0;font-size:12px;color:#6b7675">Lo genera un script en tu propia cuenta de Google, ' +
     'que solo lee tu correo: no responde, no borra ni mueve nada, y no usa IA. Busca palabras y fechas, así que puede equivocarse: ' +
