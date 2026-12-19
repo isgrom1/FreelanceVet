@@ -37,6 +37,7 @@ import { ClinicBadge } from '@/features/clinics/ClinicDot';
 import { latestWeight, patientAlerts, patientTimeline, speciesName, tutorsOf, weightHistory, type TimelineKind } from './selectors';
 import { pdf } from '@/pdf';
 import { LabTrends } from '@/features/exams/LabTrends';
+import { IrisBadge, RenalStageSection, renalStagesOf } from '@/features/nephro/RenalStage';
 
 const TABS = [
   { key: 'resumen', label: 'Resumen' },
@@ -93,6 +94,7 @@ export function PatientDetail() {
               <p className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink-900">
                 {patient.name}
                 {patient.status !== 'active' && <Badge tone={patient.status === 'deceased' ? 'danger' : 'neutral'}>{PATIENT_STATUS[patient.status]}</Badge>}
+                <IrisBadge stage={renalStagesOf(tables, patient.id)[0]} />
                 {patient.demo && <Badge tone="accent">DEMO</Badge>}
               </p>
               <p className="text-sm text-ink-600">
@@ -246,6 +248,7 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
           </List>
         </Section>
       )}
+      <RenalStageSection patientId={patientId} />
       <Section title="Problemas activos y crónicos">
         {problems.length === 0 ? (
           <p className="px-1 text-sm text-ink-500">Sin diagnósticos activos registrados.</p>

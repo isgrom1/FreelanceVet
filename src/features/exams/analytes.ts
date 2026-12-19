@@ -7,7 +7,7 @@ import { fold } from '@/features/voice/text';
  * (cada laboratorio informa los suyos y se registran desde el informe).
  */
 
-export type PanelKey = 'hemogram' | 'biochemistry' | 'electrolytes' | 'urine' | 'endocrine';
+export type PanelKey = 'hemogram' | 'biochemistry' | 'electrolytes' | 'urine' | 'endocrine' | 'pressure';
 
 export const PANEL_LABEL: Record<PanelKey | 'other', string> = {
   hemogram: 'Hemograma',
@@ -15,10 +15,11 @@ export const PANEL_LABEL: Record<PanelKey | 'other', string> = {
   electrolytes: 'Electrolitos',
   urine: 'Orina',
   endocrine: 'Endocrino',
+  pressure: 'Presión arterial',
   other: 'Otros',
 };
 
-export const PANELS: PanelKey[] = ['hemogram', 'biochemistry', 'electrolytes', 'urine', 'endocrine'];
+export const PANELS: PanelKey[] = ['hemogram', 'biochemistry', 'electrolytes', 'urine', 'endocrine', 'pressure'];
 
 export interface AnalyteDef {
   code: string;
@@ -98,6 +99,8 @@ export const ANALYTES: AnalyteDef[] = [
   // Endocrino
   { code: 't4', name: 'T4 total', panel: 'endocrine', unit: 'µg/dL', units: ['µg/dL', 'nmol/L'], digits: 2, aliases: ['t4 total', 'tiroxina', 't4'] },
   { code: 'cort', name: 'Cortisol', panel: 'endocrine', unit: 'µg/dL', units: ['µg/dL', 'nmol/L'], digits: 2, aliases: ['cortisol basal', 'cortisol'] },
+  { code: 'pas', name: 'Presión arterial sistólica', panel: 'pressure', unit: 'mmHg', digits: 0, aliases: ['presion arterial sistolica', 'presion sistolica', 'pa sistolica', 'pas'] },
+  { code: 'pad', name: 'Presión arterial diastólica', panel: 'pressure', unit: 'mmHg', digits: 0, aliases: ['presion arterial diastolica', 'presion diastolica', 'pa diastolica', 'pad'] },
 ];
 
 export const QUALITATIVE_OPTIONS = ['Negativo', 'Trazas', '+', '++', '+++', '++++'];

@@ -215,6 +215,7 @@ export const TABLE_LABEL: Record<string, string> = {
   clinicVisits: 'Visita a clínica',
   patients: 'Paciente',
   weights: 'Peso',
+  renalStages: 'Etapa IRIS',
   appointments: 'Cita',
   consultations: 'Consulta',
   diagnoses: 'Diagnóstico',
@@ -231,4 +232,17 @@ export const TABLE_LABEL: Record<string, string> = {
   budgets: 'Presupuesto',
   inventoryMovements: 'Movimiento de inventario',
   export: 'Exportación',
+};
+
+/** Subetapas IRIS (nombres; la app no calcula ni sugiere la etapa). */
+export const IRIS_PROTEINURIA: Record<'np' | 'bp' | 'p', string> = {
+  np: 'No proteinúrico',
+  bp: 'Proteinuria límite',
+  p: 'Proteinúrico',
+};
+export const IRIS_PRESSURE: Record<'nt' | 'pht' | 'ht' | 'sht', string> = {
+  nt: 'Normotenso',
+  pht: 'Prehipertenso',
+  ht: 'Hipertenso',
+  sht: 'Hipertensión severa',
 };

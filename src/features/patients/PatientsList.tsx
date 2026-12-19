@@ -12,6 +12,7 @@ import { patientAlerts, patientSubtitle, primaryTutor } from './selectors';
 import { PatientAvatar } from '@/features/attachments/AttachmentViews';
 import { clinicsSorted } from '@/features/clinics/selectors';
 import { ClinicBadge } from '@/features/clinics/ClinicDot';
+import { IrisBadge, latestRenalStages } from '@/features/nephro/RenalStage';
 
 export function PatientsList() {
   const tables = useTables();
@@ -21,6 +22,7 @@ export function PatientsList() {
   const status = params.get('estado') ?? 'active';
   const sort = params.get('orden') ?? 'name';
   const clinic = params.get('clinica') ?? '';
+  const iris = params.get('iris') ?? '';
 
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -47,17 +49,20 @@ export function PatientsList() {
     return m;
   }, [tables]);
 
+  const irisByPatient = useMemo(() => latestRenalStages(tables), [tables]);
+
   const rows = useMemo(() => {
     const list = [...tables.patients.values()].filter((p) => {
       if (species && p.speciesId !== species) return false;
       if (clinic === 'none' ? (clinicsByPatient.get(p.id)?.size ?? 0) > 0 : clinic && !clinicsByPatient.get(p.id)?.has(clinic)) return false;
+      if (iris === 'any' ? !irisByPatient.has(p.id) : iris && String(irisByPatient.get(p.id)?.stage ?? '') !== iris) return false;
       if (status && status !== 'all' && p.status !== status) return false;
       const tutor = primaryTutor(tables, p);
       return matchesQuery(q, p.name, p.breed, p.microchip, p.color, tutor?.fullName, tutor?.phone, tables.species.get(p.speciesId)?.name);
     });
     if (sort === 'recent') return list.sort((a, b) => (lastVisit.get(b.id) ?? '').localeCompare(lastVisit.get(a.id) ?? ''));
     return list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  }, [tables, q, species, status, sort, lastVisit, clinic, clinicsByPatient]);
+  }, [tables, q, species, status, sort, lastVisit, clinic, clinicsByPatient, iris, irisByPatient]);
 
   const speciesList = [...tables.species.values()].filter((s) => s.active).sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
@@ -88,6 +93,17 @@ export function PatientsList() {
               </option>
             ))}
             <option value="none">Sin clínica asociada</option>
+          </Select>
+        )}
+        {irisByPatient.size > 0 && (
+          <Select value={iris} onChange={(e) => setParam('iris', e.target.value)} aria-label="Filtrar por etapa IRIS" className="min-h-10 py-1.5 text-sm">
+            <option value="">Todas las etapas IRIS</option>
+            <option value="any">Con etapa IRIS registrada</option>
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={String(n)}>
+                IRIS {n}
+              </option>
+            ))}
           </Select>
         )}
         <div className="grid grid-cols-3 gap-2">
@@ -132,8 +148,9 @@ export function PatientsList() {
                   subtitle={`${patientSubtitle(tables, p)} · ${primaryTutor(tables, p)?.fullName ?? 'Sin tutor'}`}
                   trailing={lv ? <span className="text-xs">{formatDate(lv)}</span> : undefined}
                   meta={
-                    alerts.length || p.demo || p.status !== 'active' || (clinicsByPatient.get(p.id)?.size ?? 0) > 0 ? (
+                    alerts.length || p.demo || p.status !== 'active' || irisByPatient.has(p.id) || (clinicsByPatient.get(p.id)?.size ?? 0) > 0 ? (
                       <>
+                        <IrisBadge stage={irisByPatient.get(p.id)} />
                         {[...(clinicsByPatient.get(p.id) ?? [])].map((cid) => (
                           <ClinicBadge key={cid} clinic={tables.clinics.get(cid)} />
                         ))}

@@ -12,6 +12,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.2.0',
+    date: '2026-12-19',
+    items: [
+      'Nefrología: en la ficha de cada paciente puedes registrar su etapa IRIS, con subetapa de proteinuria y de presión arterial. La etapa la defines tú: la app no la calcula.',
+      'La ficha muestra junto a la etapa la última creatinina, SDMA, UPC y presión sistólica registradas.',
+      'En Pacientes puedes filtrar por etapa IRIS y la ves junto al nombre.',
+      'En los exámenes ahora puedes anotar la presión arterial (sistólica y diastólica) y ver su evolución.',
+    ],
+  },
+  {
     version: '0.1.3',
     date: '2026-12-18',
     items: [

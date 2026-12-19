@@ -369,6 +369,23 @@ export const clinicVisitSchema = z.object({
 });
 export type ClinicVisit = z.infer<typeof clinicVisitSchema>;
 
+/**
+ * Etapa IRIS de enfermedad renal crónica, tal como la registra la profesional.
+ * La app no la calcula ni la sugiere: solo guarda lo que ella decide, con su fecha.
+ */
+export const renalStageSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  stage: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  /** Subetapa por proteinuria: no proteinúrico, límite, proteinúrico. */
+  proteinuria: z.enum(['np', 'bp', 'p']).optional(),
+  /** Subetapa por presión arterial sistólica. */
+  pressure: z.enum(['nt', 'pht', 'ht', 'sht']).optional(),
+  notes: text,
+});
+export type RenalStage = z.infer<typeof renalStageSchema>;
+
 // ---------------------------------------------------------------------------
 // Agenda
 // ---------------------------------------------------------------------------
@@ -992,6 +1009,7 @@ export const schemas = {
   clinicVisits: clinicVisitSchema,
   patients: patientSchema,
   weights: weightSchema,
+  renalStages: renalStageSchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,
   diagnoses: diagnosisSchema,
