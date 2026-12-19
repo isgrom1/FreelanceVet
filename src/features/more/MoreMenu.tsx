@@ -6,6 +6,7 @@ import {
   House,
   Route,
   CircleHelp,
+  Cloud,
   CreditCard,
   DatabaseBackup,
   FileStack,
@@ -39,6 +40,7 @@ import { lock } from '@/data/session';
 import { flushAll } from '@/lib/flush';
 import { APP_VERSION } from '@/lib/platform';
 import { useAiConfig } from '@/features/ai/aiKey';
+import { syncAvailable } from '@/features/sync/config';
 import { FeedbackSheet } from './FeedbackSheet';
 
 const I = ({ children }: { children: ReactNode }) => <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">{children}</span>;
@@ -87,6 +89,7 @@ export function MoreMenu() {
         <Section title="Seguridad y datos">
           <List>
             <ListRow to="/ajustes/seguridad" leading={<I><ShieldCheck className="size-5" /></I>} title="Seguridad" subtitle="Contraseña, PIN, bloqueo automático" />
+ {syncAvailable() && <ListRow to="/ajustes/sincronizacion" leading={<I><Cloud className="size-5" /></I>} title="Sincronización con Google Drive" subtitle="Mismos datos en teléfono, iPad y computador" />}
             <ListRow to="/ajustes/respaldo" leading={<I><DatabaseBackup className="size-5" /></I>} title="Respaldo, exportación y restauración" />
             <ListRow to="/ajustes/demo" leading={<I><Wand2 className="size-5" /></I>} title="Datos de demostración" />
             <ListRow to="/ajustes/privacidad" leading={<I><Scale className="size-5" /></I>} title="Privacidad y aspectos legales" />

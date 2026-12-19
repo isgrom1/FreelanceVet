@@ -38,7 +38,9 @@ function contentSecurityPolicy(): Plugin {
     // ingresa su propia clave; autorizada por Isaac el 18-10-2026).
     // Mapa y rutas (autorizado por Isaac el 18-12-2026): búsqueda de direcciones de clínicas y del domicilio en
     // OpenStreetMap (Nominatim). Nunca se envían datos de pacientes ni tutores.
-    "connect-src 'self' blob: data: https://api.anthropic.com https://nominatim.openstreetmap.org",
+    // Sincronización cifrada con Google Drive (autorizada por Isaac el 19-12-2026): solo se suben datos ya cifrados
+    // en el dispositivo, a archivos que la app crea en el Drive de la profesional (permiso drive.file).
+    "connect-src 'self' blob: data: https://api.anthropic.com https://nominatim.openstreetmap.org https://www.googleapis.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "frame-src 'self' blob:",

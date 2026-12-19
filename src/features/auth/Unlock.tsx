@@ -10,6 +10,8 @@ import { isPlausibleRecoveryKey, passphraseStrength } from '@/lib/crypto';
 import { AuthLayout } from './AuthLayout';
 import { PassphraseInput } from './PassphraseInput';
 import { RestoreFromBackup } from './RestoreFromBackup';
+import { peekAuthPurpose } from '@/features/sync/auth';
+import { maybeSilentAuth } from '@/features/sync/runner';
 
 type Mode = 'loading' | 'pin' | 'pass' | 'recover' | 'restore';
 
@@ -24,7 +26,13 @@ export function Unlock() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (peekAuthPurpose() === 'restore') {
+      setMode('restore');
+      return;
+    }
     void hasPinSession().then((has) => setMode(has ? 'pin' : 'pass'));
+    // Con la sincronización activa, renueva el permiso de Google antes de desbloquear (una sola pasada, en silencio).
+    void maybeSilentAuth();
   }, []);
 
   const run = async (fn: () => Promise<void>) => {

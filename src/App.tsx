@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Cloud, RefreshCw } from 'lucide-react';
 import { DialogHost, Toaster } from '@/components/overlay';
 import { OfflineBanner, TabBar } from '@/components/layout';
 import { Spinner } from '@/components/Card';
@@ -74,6 +74,9 @@ import { ClinicDetail } from '@/features/clinics/ClinicDetail';
 import { DayPlanPage } from '@/features/routes/DayPlanPage';
 import { VisitForm } from '@/features/routes/VisitForm';
 import { HomeSettings } from '@/features/settings/HomeSettings';
+import { SyncSettings } from '@/features/sync/SyncSettings';
+import { startAutoSync, useSyncState } from '@/features/sync/runner';
+import { startAuth } from '@/features/sync/auth';
 
 export function App() {
   const status = useDataStore((s) => s.status);
@@ -182,14 +185,37 @@ function UpdateBanner() {
   );
 }
 
+/** Aviso cuando la sincronización con Google Drive quedó en pausa (falta renovar el permiso o hubo un error). */
+function SyncBanner() {
+  const phase = useSyncState((s) => s.phase);
+  const { pathname } = useLocation();
+  if ((phase !== 'needsAuth' && phase !== 'mismatch') || pathname === '/ajustes/sincronizacion') return null;
+  return (
+    <div className="flex items-center justify-between gap-3 bg-sand-200 px-4 py-2 text-[14px] text-ink-800 no-print" role="status">
+      <span>{phase === 'mismatch' ? 'La sincronización necesita tu revisión.' : 'Sincronización con Google Drive en pausa.'}</span>
+      {phase === 'needsAuth' ? (
+        <button type="button" onClick={() => startAuth({ purpose: 'sync', hint: useSyncState.getState().account })} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-3 font-semibold text-brand-800">
+          <Cloud className="size-4" /> Conectar
+        </button>
+      ) : (
+        <Link to="/ajustes/sincronizacion" className="flex min-h-11 items-center rounded-lg bg-white px-3 font-semibold text-brand-800">
+          Revisar
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function AppShell() {
   const settings = useSettings();
   useAutoLock(settings.security.autoLockMinutes);
+  useEffect(() => startAutoSync(), []);
   return (
     <div className="min-h-dvh">
       <ScrollToTop />
       <OfflineBanner />
       <UpdateBanner />
+      <SyncBanner />
       <WhatsNew />
       <Routes>
         <Route path="/" element={<Dashboard />} />
@@ -261,6 +287,7 @@ function AppShell() {
         <Route path="/ajustes/ia" element={<AiSettings />} />
         <Route path="/ajustes/seguridad" element={<SecuritySettings />} />
         <Route path="/ajustes/respaldo" element={<BackupSettings />} />
+        <Route path="/ajustes/sincronizacion" element={<SyncSettings />} />
         <Route path="/ajustes/demo" element={<DemoDataSettings />} />
         <Route path="/ajustes/privacidad" element={<PrivacyInfo />} />
         <Route path="/ajustes/acerca" element={<AboutPage />} />

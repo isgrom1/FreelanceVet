@@ -1,22 +1,40 @@
-import { useRef, useState } from 'react';
-import { FileUp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Cloud, FileUp } from 'lucide-react';
 import { Button } from '@/components/Button';
 import { Field, Segmented, TextInput } from '@/components/form';
 import { Notice } from '@/components/Card';
 import { confirmDialog, toast } from '@/components/overlay';
-import { friendlyError } from '@/data/errors';
+import { friendlyError, UserError } from '@/data/errors';
 import { readVaultHeader } from '@/data/session';
 import { formatDateTime } from '@/lib/dates';
 import { isPlausibleRecoveryKey, passphraseStrength } from '@/lib/crypto';
 import { useUiState } from '@/lib/uiState';
 import { parseBackup, restoreBackup, restoreBackupWithRecovery, unlockBackup, type ParsedBackup, BACKUP_ACCEPT, BACKUP_EXT } from '@/features/backup/backup';
+import { getToken, startAuth, takeAuthResult } from '@/features/sync/auth';
+import { syncAvailable } from '@/features/sync/config';
+import { downloadSyncFile, setSyncConfig, syncFileAsBackup } from '@/features/sync/engine';
+import { driveApi, runSync } from '@/features/sync/runner';
 import { AuthLayout } from './AuthLayout';
 import { PassphraseInput } from './PassphraseInput';
 
-export function RestoreFromBackup({ onCancel, embedded }: { onCancel: () => void; embedded?: boolean }) {
+const DRIVE_LABEL = 'Datos en Google Drive';
+
+export function RestoreFromBackup({
+  onCancel,
+  embedded,
+  initial,
+  onRestored,
+}: {
+  onCancel: () => void;
+  embedded?: boolean;
+  /** Datos ya cargados (p. ej., desde Google Drive). */
+  initial?: { parsed: ParsedBackup; label: string };
+  onRestored?: () => Promise<void> | void;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [parsed, setParsed] = useState<ParsedBackup | null>(null);
-  const [fileName, setFileName] = useState('');
+  const [parsed, setParsed] = useState<ParsedBackup | null>(initial?.parsed ?? null);
+  const [fileName, setFileName] = useState(initial?.label ?? '');
+  const [driveFileId, setDriveFileId] = useState<string | null>(null);
   const [mode, setMode] = useState<'pass' | 'recovery'>('pass');
   const [pass, setPass] = useState('');
   const [rk, setRk] = useState('');
@@ -24,6 +42,33 @@ export function RestoreFromBackup({ onCancel, embedded }: { onCancel: () => void
   const [newPass2, setNewPass2] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const fromDrive = async () => {
+    setError(null);
+    if (!getToken()) {
+      startAuth({ purpose: 'restore', chooseAccount: true });
+      return;
+    }
+    setBusy(true);
+    try {
+      const got = await downloadSyncFile(driveApi());
+      if (!got) throw new UserError('No hay datos de FreelanceVet en ese Google Drive. Revisa que elegiste la cuenta correcta.');
+      setParsed(syncFileAsBackup(got.file));
+      setFileName(DRIVE_LABEL);
+      setDriveFileId(got.fileId);
+    } catch (e) {
+      setError(friendlyError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const r = takeAuthResult('restore');
+    if (r?.ok) void fromDrive();
+    else if (r) setError(r.error === 'access_denied' ? 'No se dio el permiso en Google.' : 'No se pudo conectar con Google. Intenta de nuevo.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pick = async (f: File | undefined) => {
     setError(null);
@@ -65,7 +110,16 @@ export function RestoreFromBackup({ onCancel, embedded }: { onCancel: () => void
         mode === 'pass'
           ? await restoreBackup(parsed, await unlockBackup(parsed, { passphrase: pass }))
           : await restoreBackupWithRecovery(parsed, rk, newPass);
-      toast.success(`Respaldo restaurado: ${res.records} registros y ${res.blobs} archivos.${res.issues ? ` ${res.issues} registro(s) con advertencias.` : ''}`);
+      if (driveFileId) {
+        await setSyncConfig({ enabled: true, autoConnect: true, fileId: driveFileId });
+        void runSync(true);
+      }
+      await onRestored?.();
+      toast.success(
+        fileName === DRIVE_LABEL
+          ? `Datos traídos desde Google Drive: ${res.records} registros. Los archivos adjuntos se descargan al sincronizar.`
+          : `Respaldo restaurado: ${res.records} registros y ${res.blobs} archivos.${res.issues ? ` ${res.issues} registro(s) con advertencias.` : ''}`,
+      );
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -86,10 +140,21 @@ export function RestoreFromBackup({ onCancel, embedded }: { onCancel: () => void
       <Button variant="secondary" block size="lg" icon={<FileUp className="size-5" />} onClick={() => fileRef.current?.click()} loading={busy && !parsed}>
         {parsed ? 'Elegir otro archivo' : 'Elegir archivo de respaldo'}
       </Button>
+      {syncAvailable() && !initial && (
+        <Button variant="secondary" block size="lg" icon={<Cloud className="size-5" />} onClick={() => void fromDrive()} disabled={busy}>
+          Traer desde Google Drive
+        </Button>
+      )}
       {parsed && (
         <Notice tone="success" title={fileName}>
+          {fileName === DRIVE_LABEL ? (
+            <>Última sincronización: {formatDateTime(parsed.manifest.createdAt)} · {parsed.manifest.recordCount} registros</>
+          ) : (
+            <>
           Respaldo creado el {formatDateTime(parsed.manifest.createdAt)} · {parsed.manifest.recordCount} registros
           {parsed.manifest.includesAttachments ? ` · ${parsed.manifest.blobCount} archivos adjuntos` : ' · sin adjuntos'}
+            </>
+          )}
         </Notice>
       )}
       {parsed && (
@@ -104,7 +169,7 @@ export function RestoreFromBackup({ onCancel, embedded }: { onCancel: () => void
             ]}
           />
           {mode === 'pass' ? (
-            <PassphraseInput label="Contraseña vigente al crear el respaldo" value={pass} onChange={setPass} onEnter={() => canSubmit && void submit()} />
+             <PassphraseInput label={fileName === DRIVE_LABEL ? 'Contraseña de tu cuenta' : 'Contraseña vigente al crear el respaldo'} value={pass} onChange={setPass} onEnter={() => canSubmit && void submit()} />
           ) : (
             <div className="space-y-4">
               <Field label="Clave de recuperación" htmlFor="rk" hint="32 caracteres, con o sin guiones.">

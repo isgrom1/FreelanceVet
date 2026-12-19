@@ -53,7 +53,16 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 - Pruebas E2E: corren con iPhone emulado (heredado); agregar Android, iPad y computador. `e2e/clinics.spec.ts` cubre clínicas, rutas y cobro.
   En este entorno, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` si Playwright no encuentra su navegador.
 
-- Etapa 2 (Isaac la autorizó el 19-12-2026; espera el ID de cliente de Google Cloud que crea Isaac): sincronizar el teléfono Android, el iPad y el computador mediante una copia cifrada en el Google Drive de la usuaria.
+- Etapa 2 (Isaac la autorizó el 19-12-2026): sincronización cifrada con Google Drive (`src/features/sync/`). Código listo y probado
+  (`sync.test.ts`, `e2e/drive-sync.spec.ts` con Google simulado); queda oculta hasta poner el ID de cliente OAuth en
+  `GOOGLE_CLIENT_ID` (`src/features/sync/config.ts`, o `VITE_GOOGLE_CLIENT_ID` al compilar). Nunca guardar el secreto del cliente.
+  Funcionamiento: permiso `drive.file` por redirección (flujo implícito, permiso de 1 hora en `sessionStorage`; la URI de
+  redirección registrada en Google Cloud es `https://isgrom1.github.io/FreelanceVet/`); archivo `freelancevet-sincronizacion.bin`
+  (gzip con la cabecera de la bóveda y los registros sellados, como un respaldo) en la carpeta «FreelanceVet (datos cifrados)»;
+  combina por registro (gana `updatedAt` más reciente; las eliminaciones quedan en `syncTombstones` un año); los adjuntos suben
+  como archivos cifrados aparte; un dispositivo nuevo entra con *Restaurar desde un respaldo › Traer desde Google Drive* y la
+  contraseña. Al abrir la app pasa por Google en silencio (`prompt=none`) si hay sincronización activa. CSP: `https://www.googleapis.com`.
+  Pendiente: probarlo en el iPad (app instalada, redirección fuera de la app) y en Android.
 - Etapa 3: resumen diario de correos con Google Apps Script en la cuenta de la usuaria, sin IA y de solo lectura: hecho en `docs/resumen-correos/` (19-12-2026). Instalado en su cuenta el 19-12-2026 por Isaac (Asistencia rápida): ejecución correcta y activador diario `resumenDiario` creado; falta revisar el contenido del primer resumen real.
 - Nefrología (0.2.0, `src/features/nephro/`): la profesional registra la etapa IRIS (tabla `renalStages`); la app no la calcula
   porque los rangos IRIS cambian (revisión 2026 sin confirmar). Si ella pide cálculo automático, que confirme los rangos vigentes.

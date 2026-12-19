@@ -411,6 +411,7 @@ export class Batch {
     await persist(puts, dels);
     applyChanges(puts as never, dels);
     broadcastChange(puts, dels);
+    if (dels.length) await recordTombstones(dels);
     this.puts = [];
     this.dels = [];
   }
@@ -457,6 +458,31 @@ async function persist(puts: PutOp[], dels: DelOp[]) {
     }
     await done;
   });
+}
+
+// ---------------------------------------------------------------------------
+// Sincronización entre dispositivos (Google Drive)
+// ---------------------------------------------------------------------------
+/** Tablas que solo existen en este dispositivo y nunca se sincronizan. */
+export const LOCAL_ONLY_TABLES: ReadonlySet<string> = new Set(['drafts']);
+/** Registro de eliminaciones (`tabla:id` → fecha) para que la sincronización no reviva lo borrado. */
+export const SYNC_TOMBSTONES_KEY = 'syncTombstones';
+
+async function recordTombstones(dels: DelOp[]) {
+  const synced = dels.filter((d) => !LOCAL_ONLY_TABLES.has(d.table));
+  if (!synced.length) return;
+  const at = nowISO();
+  const cur = (await getMeta<Record<string, string>>(SYNC_TOMBSTONES_KEY)) ?? {};
+  for (const d of synced) cur[`${d.table}:${d.id}`] = at;
+  await setMeta(SYNC_TOMBSTONES_KEY, cur);
+}
+
+/** Escribe registros que llegaron desde otro dispositivo (ya combinados), sin control de revisión ni historial. */
+export async function applySyncChanges(puts: Array<{ table: TableName; record: PutOp['record'] }>, dels: Array<{ table: TableName; id: string }>) {
+  if (!puts.length && !dels.length) return;
+  await persist(puts, dels);
+  applyChanges(puts as never, dels);
+  broadcastChange(puts, dels);
 }
 
 // ---------------------------------------------------------------------------

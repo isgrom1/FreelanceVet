@@ -15,12 +15,13 @@ import { InstallGuide } from './InstallGuide';
 import { PassphraseInput } from './PassphraseInput';
 import { RecoveryKeyView } from './RecoveryKeyView';
 import { RestoreFromBackup } from './RestoreFromBackup';
+import { peekAuthPurpose } from '@/features/sync/auth';
 import { DEFAULT_APP_NAME } from '@/lib/platform';
 
 type Step = 'welcome' | 'create' | 'recovery' | 'pin' | 'done' | 'restore';
 
 export function Onboarding() {
-  const [step, setStep] = useState<Step>('welcome');
+  const [step, setStep] = useState<Step>(() => (peekAuthPurpose() === 'restore' ? 'restore' : 'welcome'));
   const [recoveryKey, setRecoveryKey] = useState('');
   const showInstall = isIOS() && !isStandalone();
 

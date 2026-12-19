@@ -75,4 +75,4 @@ Si se pierde o se cambia el equipo, sin respaldo no hay cómo recuperar los dato
 ## 6. Lo que falta (no hacerlo todavía)
 
 - **Resumen diario de correos** (Apps Script en su Gmail): falta saber qué cuenta de Gmail usa.
-- **Sincronización** entre celular, iPad y PC con su Google Drive: espera la autorización de Isaac.
+- **Sincronización** entre celular, iPad y PC con su Google Drive: autorizada; se activa cuando Isaac cree el ID de cliente en Google Cloud.
