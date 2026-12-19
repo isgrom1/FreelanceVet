@@ -53,7 +53,7 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 - Pruebas E2E: corren con iPhone emulado (heredado); agregar Android, iPad y computador. `e2e/clinics.spec.ts` cubre clínicas, rutas y cobro.
   En este entorno, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` si Playwright no encuentra su navegador.
 
-- Etapa 2: sincronizar el teléfono Android, el iPad y el computador mediante una copia cifrada en el Google Drive de la usuaria.
+- Etapa 2 (Isaac la autorizó el 19-12-2026; espera el ID de cliente de Google Cloud que crea Isaac): sincronizar el teléfono Android, el iPad y el computador mediante una copia cifrada en el Google Drive de la usuaria.
 - Etapa 3: resumen diario de correos con Google Apps Script en la cuenta de la usuaria, sin IA y de solo lectura: hecho en `docs/resumen-correos/` (19-12-2026). Instalado en su cuenta el 19-12-2026 por Isaac (Asistencia rápida): ejecución correcta y activador diario `resumenDiario` creado; falta revisar el contenido del primer resumen real.
 - La usuaria es especialista en nefrología: posibles mejoras propias (etapa IRIS, SDMA, presión arterial) si ella las pide.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.
