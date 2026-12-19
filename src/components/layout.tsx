@@ -4,7 +4,7 @@ import { Building2, CalendarDays, ChevronLeft, House, Menu, PawPrint, Stethoscop
 import { cn } from '@/lib/cn';
 import { useOnline } from '@/lib/useOnline';
 import { useUiState } from '@/lib/uiState';
-import { useProfile } from '@/features/profile/profile';
+import { useWorkProfile } from '@/features/profile/profile';
 
 export function PageHeader({
   title,
@@ -106,7 +106,7 @@ function useKeyboardOpen(): boolean {
 export function TabBar({ hidden }: { hidden?: boolean }) {
   const keyboard = useKeyboardOpen();
   const sticky = useUiState((s) => s.stickyActions > 0);
-  const profile = useProfile();
+  const profile = useWorkProfile();
   const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   if (hidden || sticky || (keyboard && coarse)) return null;
   return (

@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.5.0',
+    date: '2026-12-19',
+    items: [
+      'Nuevo: Más › Mi forma de trabajar. Elige medicina general o tu especialidad, y si atiendes a domicilio, en clínicas o en ambas.',
+      'Con «a domicilio», las citas llevan la dirección del tutor y el tiempo de traslado. Con «ambas», cada cita indica dónde es.',
+      'Tu cuenta sigue igual que antes: en clínicas y con nefrología. Cambiarlo no borra ningún dato.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-19',
     items: [

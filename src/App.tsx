@@ -77,6 +77,7 @@ import { HomeSettings } from '@/features/settings/HomeSettings';
 import { SyncSettings } from '@/features/sync/SyncSettings';
 import { startAutoSync, useSyncState } from '@/features/sync/runner';
 import { startAuth } from '@/features/sync/auth';
+import { WorkProfileSettings } from '@/features/profile/WorkProfileSettings';
 
 export function App() {
   const status = useDataStore((s) => s.status);
@@ -223,6 +224,7 @@ function AppShell() {
         <Route path="/agenda/nueva" element={<AppointmentForm />} />
         <Route path="/agenda/:id" element={<AppointmentDetail />} />
         <Route path="/agenda/:id/editar" element={<AppointmentForm />} />
+        <Route path="/ajustes/forma-de-trabajo" element={<WorkProfileSettings />} />
         <Route path="/clinicas" element={<ClinicsList />} />
         <Route path="/clinicas/nueva" element={<ClinicForm />} />
         <Route path="/clinicas/:id" element={<ClinicDetail />} />

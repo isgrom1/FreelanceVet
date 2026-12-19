@@ -8,9 +8,12 @@ import { toast } from '@/components/overlay';
 import { useSettings } from '@/data/hooks';
 import { update } from '@/data/repo';
 import { friendlyError } from '@/data/errors';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 export function AgendaSettings() {
   const s = useSettings();
+  const work = useWorkProfile();
+  const w = apptWords(work);
   const [f, setF] = useState({
     defaultDurationMin: String(s.agenda.defaultDurationMin),
     defaultTravelMin: String(s.agenda.defaultTravelMin),
@@ -53,15 +56,15 @@ export function AgendaSettings() {
   };
   return (
     <>
-      <PageHeader title="Agenda y recordatorios" back="/mas" />
+      <PageHeader title={work.homeVisits ? 'Agenda, traslados y recordatorios' : 'Agenda y recordatorios'} back="/mas" />
       <Page>
         <Section title="Agenda">
           <Card className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Duración habitual de una cita">
+              <Field label={`Duración habitual de una ${w.one}`}>
                 <IntegerInput value={f.defaultDurationMin} onChange={(v) => set('defaultDurationMin', v)} unit="min" />
               </Field>
-              <Field label="Tiempo para cambiar de clínica">
+              <Field label={work.homeVisits && !work.clinics ? 'Traslado habitual entre visitas' : work.homeVisits ? 'Traslado o cambio de clínica habitual' : 'Tiempo para cambiar de clínica'}>
                 <IntegerInput value={f.defaultTravelMin} onChange={(v) => set('defaultTravelMin', v)} unit="min" />
               </Field>
             </div>
@@ -79,10 +82,13 @@ export function AgendaSettings() {
                 <option value="0">Domingo</option>
               </Select>
             </Field>
-            <Field label="Tarifa por kilómetro (opcional)" hint="Para calcular el gasto en bencina a partir de los km.">
+            <Field label="Tarifa por kilómetro (opcional)" hint={work.homeVisits ? 'Para calcular gastos de traslado a partir de los km.' : 'Para calcular el gasto en bencina a partir de los km.'}>
               <MoneyInput value={f.kmRate} onChange={(v) => set('kmRate', v)} aria-label="Tarifa por kilómetro" />
             </Field>
-            <Notice tone="neutral">El tiempo de viaje entre clínicas se calcula en Ruta del día, con el mapa.</Notice>
+            {work.clinics && <Notice tone="neutral">El tiempo de viaje entre clínicas se calcula en Ruta del día, con el mapa.</Notice>}
+            {work.homeVisits && (
+              <Notice tone="neutral">Las estimaciones automáticas de tiempo de traslado a domicilio requieren un proveedor de mapas, que no está configurado. Los tiempos se registran manualmente en cada visita.</Notice>
+            )}
           </Card>
         </Section>
         <Section title="Recordatorios en Inicio (días de anticipación)">
@@ -103,7 +109,7 @@ export function AgendaSettings() {
             </Field>
             <Notice tone="warning" icon={<BellOff className="size-5" />} title="Notificaciones del teléfono: no configuradas">
               Los recordatorios se muestran dentro de la app. Enviar notificaciones a la pantalla bloqueada requeriría un servidor de notificaciones, que esta versión no usa.
-              Para recibir una alerta del teléfono, usa “Agregar a Calendario” en cada cita.
+              Para recibir una alerta del teléfono, usa “Agregar a Calendario” en cada {w.one}.
             </Notice>
           </Card>
         </Section>

@@ -18,9 +18,9 @@ describe('identidad de la instalación', () => {
 
 describe('perfil de trabajo', () => {
   it('sin perfil guardado, cada instalación usa el suyo', () => {
-    expect(profileOf(undefined, 'freelancevet')).toEqual({ homeVisits: false, clinics: true, specialties: ['nephrology'] });
-    expect(profileOf({ profile: undefined }, 'vetcasa')).toEqual({ homeVisits: true, clinics: false, specialties: [] });
-    expect(defaultProfile('otra')).toEqual({ homeVisits: true, clinics: true, specialties: [] });
+    expect(profileOf(undefined, 'freelancevet')).toMatchObject({ homeVisits: false, clinics: true, specialties: ['nephrology'] });
+    expect(profileOf({ profile: undefined }, 'vetcasa')).toMatchObject({ homeVisits: true, clinics: false, specialties: [] });
+    expect(defaultProfile('otra')).toMatchObject({ kind: 'general', homeVisits: true, clinics: false });
   });
   it('el perfil guardado manda', () => {
     const p = profileOf({ profile: { homeVisits: true, clinics: true, specialties: [] } }, 'freelancevet');

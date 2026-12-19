@@ -69,6 +69,8 @@ export type Profile = z.infer<typeof profileSchema>;
  * Si falta, se usa el perfil por defecto de la instalación (ver src/features/profile/profile.ts).
  */
 export const workProfileSchema = z.object({
+  /** Medicina general o especialidad (respuesta principal del perfil). */
+  kind: z.enum(['general', 'specialist']).optional(),
   /** Atiende a domicilio (dirección del tutor y traslados en la cita). */
   homeVisits: z.boolean(),
   /** Atiende en clínicas (clínicas, montos y cobro mensual). */

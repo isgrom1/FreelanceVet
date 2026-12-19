@@ -61,7 +61,7 @@ export async function newPhoneContext(browser: Browser, testInfo: TestInfo) {
   });
 }
 
-const TAB_TITLE = { Inicio: /^(Buenos días|Buenas tardes|Buenas noches)/, Clínicas: 'Clínicas', Pacientes: 'Pacientes', Más: 'Más opciones' } as const;
+const TAB_TITLE = { Inicio: /^(Buenos días|Buenas tardes|Buenas noches)/, Clínicas: 'Clínicas', Agenda: 'Agenda', Pacientes: 'Pacientes', Más: 'Más opciones' } as const;
 
 /**
  * Navega con la barra inferior o el menú "Más", como lo haría la usuaria, y espera a que la pantalla nueva
@@ -102,6 +102,10 @@ export async function createAccount(page: Page, testInfo?: TestInfo): Promise<st
   if (testInfo) await shot(page, testInfo, '02-clave-recuperacion');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Continuar' }).click();
+  // Perfil de trabajo: se deja el que trae la instalación (en clínicas, con nefrología).
+  await expect(page.getByRole('heading', { name: 'Tu forma de trabajar' })).toBeVisible();
+  if (testInfo) await shot(page, testInfo, '03-forma-de-trabajar');
+  await page.getByRole('button', { name: 'Guardar y seguir' }).click();
   await page.getByRole('button', { name: 'Ahora no' }).click();
   await page.getByRole('button', { name: /^Comenzar a usar / }).click();
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();

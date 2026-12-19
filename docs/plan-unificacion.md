@@ -1,6 +1,7 @@
 # Revisión DaniVet vs FreelanceVet y plan para una sola app
 
-Fecha: 19-12-2026. Estado: propuesta; solo documentación, no cambia nada publicado.
+Fecha: 19-12-2026. Estado: etapas A, B y C publicadas en FreelanceVet 0.5.0.
+Decisiones de Isaac: la versión abierta es FreelanceVet; DaniVet es de Dani, que aún no la usa; especialidades: nefrología, anestesia, dermatología y cardiología.
 
 ## 1. Qué encontré
 

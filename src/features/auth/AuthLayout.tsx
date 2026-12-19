@@ -10,7 +10,7 @@ export function AuthLayout({ children, title, subtitle }: { children: ReactNode;
           <Logo size={48} />
           <div>
             <p className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-ink-900">{DEFAULT_APP_NAME}</p>
-            <p className="text-sm text-ink-500">Atención veterinaria en varias clínicas</p>
+            <p className="text-sm text-ink-500">Atención veterinaria a domicilio y en clínicas</p>
           </div>
         </div>
         {title && <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-tight text-ink-900">{title}</h1>}

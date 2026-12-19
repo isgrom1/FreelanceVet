@@ -3,6 +3,7 @@ import type { Appointment, Settings } from '@/data/schema';
 import { addMinutes, formatTime, localDateOf, localTimeOf } from '@/lib/dates';
 import { addressText } from '@/lib/maps';
 import { APP_ID } from '@/lib/identity';
+import { apptWords, profileOf } from '@/features/profile/profile';
 
 export function apptEnd(a: Pick<Appointment, 'start' | 'durationMin'>): string {
   return addMinutes(a.start, a.durationMin);
@@ -39,6 +40,7 @@ export function scheduleIssues(
   cand: { id?: string; start: string; durationMin: number; travelMin?: number; clinicId?: string },
 ): ScheduleIssue[] {
   const issues: ScheduleIssue[] = [];
+  const homeWording = profileOf(s).homeVisits;
   const day = localDateOf(cand.start);
   const cStart = new Date(cand.start).getTime();
   const cEnd = cStart + cand.durationMin * 60_000;
@@ -51,18 +53,20 @@ export function scheduleIssues(
     const who = o.patientIds.map((id) => t.patients.get(id)?.name).filter(Boolean).join(', ') || 'otra cita';
     // En la misma clínica no hace falta tiempo para moverse.
     const sameClinic = !!cand.clinicId && cand.clinicId === o.clinicId;
+    // Entre dos visitas a domicilio se habla de traslado; si hay una clínica de por medio, de cambiar de clínica.
+    const homeTrip = homeWording && !cand.clinicId && !o.clinicId;
     if (cStart < oEnd && oStart < cEnd) {
       issues.push({ level: 'error', message: `Se superpone con ${who} (${formatTime(o.start)}–${formatTime(apptEnd(o))}).`, appointmentId: o.id });
     } else if (!sameClinic && oEnd <= cStart && cStart - oEnd < cTravel) {
       issues.push({
         level: 'warning',
-        message: `Después de ${who} (termina ${formatTime(apptEnd(o))}) quedan ${Math.round((cStart - oEnd) / 60000)} min para cambiar de clínica; sueles necesitar ${Math.round(cTravel / 60000)} min.`,
+        message: `Después de ${who} (termina ${formatTime(apptEnd(o))}) quedan ${Math.round((cStart - oEnd) / 60000)} min${homeTrip ? `; el traslado estimado es de ${Math.round(cTravel / 60000)} min.` : ` para cambiar de clínica; sueles necesitar ${Math.round(cTravel / 60000)} min.`}`,
         appointmentId: o.id,
       });
     } else if (!sameClinic && cEnd <= oStart && oStart - cEnd < oTravel) {
       issues.push({
         level: 'warning',
-        message: `Antes de ${who} (${formatTime(o.start)}) quedan ${Math.round((oStart - cEnd) / 60000)} min para cambiar de clínica; sueles necesitar ${Math.round(oTravel / 60000)} min.`,
+        message: `Antes de ${who} (${formatTime(o.start)}) quedan ${Math.round((oStart - cEnd) / 60000)} min${homeTrip ? `; el traslado estimado a esa visita es de ${Math.round(oTravel / 60000)} min.` : ` para cambiar de clínica; sueles necesitar ${Math.round(oTravel / 60000)} min.`}`,
         appointmentId: o.id,
       });
     }
@@ -73,6 +77,16 @@ export function scheduleIssues(
     issues.push({ level: 'warning', message: `Fuera del horario de trabajo configurado (${s.agenda.dayStart}–${s.agenda.dayEnd}).` });
   }
   return issues;
+}
+
+/** Enlace a Google Maps con las direcciones del día en orden (sin API ni ubicación permanente). */
+export function dayRouteHref(list: Appointment[]): string | null {
+  const stops = list.filter((a) => a.status !== 'cancelled').map((a) => addressText(a.address)).filter(Boolean);
+  if (!stops.length) return null;
+  const enc = (x: string) => encodeURIComponent(`${x}, Chile`);
+  const destination = stops[stops.length - 1];
+  const waypoints = stops.slice(0, -1);
+  return `https://www.google.com/maps/dir/?api=1&destination=${enc(destination)}${waypoints.length ? `&waypoints=${waypoints.map(enc).join('%7C')}` : ''}&travelmode=driving`;
 }
 
 // ---------------------------------------------------------------------------
@@ -88,7 +102,8 @@ function icsEscape(s: string): string {
 
 export function appointmentIcs(t: Tables, s: Settings, a: Appointment, appName: string): string {
   const patients = a.patientIds.map((id) => t.patients.get(id)?.name).filter(Boolean).join(', ');
-  const summary = s.calendar.includePatientName && patients ? `Cita ${appName}: ${patients}` : `Cita ${appName}`;
+  const word = apptWords(profileOf(s)).One;
+  const summary = s.calendar.includePatientName && patients ? `${word} ${appName}: ${patients}` : `${word} ${appName}`;
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -107,7 +122,7 @@ export function appointmentIcs(t: Tables, s: Settings, a: Appointment, appName: 
     `DESCRIPTION:${icsEscape('Detalle disponible en la app.')}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${icsEscape(`Cita ${appName}`)}`,
+    `DESCRIPTION:${icsEscape(`${word} ${appName}`)}`,
     'TRIGGER:-PT60M',
     'END:VALARM',
     'END:VEVENT',

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TriangleAlert, UserRound } from 'lucide-react';
+import { AddressFields, type AddressValue } from '@/components/AddressFields';
 import { PageHeader, Page, StickyActions } from '@/components/layout';
 import { Button } from '@/components/Button';
 import { Card, Notice, Section } from '@/components/Card';
@@ -21,6 +22,8 @@ import { patientsOfTutor, primaryTutorId } from '@/features/patients/selectors';
 import { scheduleIssues } from './selectors';
 import { clinicsSorted } from '@/features/clinics/selectors';
 import type { Tables } from '@/data/store';
+import { apptWords, profileOf } from '@/features/profile/profile';
+import type { Tutor, WorkProfile } from '@/data/schema';
 
 interface FormState {
   tutorId: string;
@@ -30,13 +33,54 @@ interface FormState {
   durationMin: string;
   visitType: VisitType;
   reason: string;
+  /** Dónde es la cita: en una clínica o a domicilio (según el perfil de trabajo). */
+  place: 'clinic' | 'home';
   clinicId: string; // '' = sin clínica
+  travelMin: string;
+  addressId: string; // '' = dirección personalizada
+  address: AddressValue;
+  accessInstructions: string;
   equipment: string;
   precautions: string;
   notes: string;
 }
 
-function fromAppt(a: Appointment | undefined, init: Partial<FormState>, defaults: { duration: number }): FormState {
+const HOME_FIELDS: Pick<FormState, 'place' | 'travelMin' | 'addressId' | 'address' | 'accessInstructions'> = {
+  place: 'clinic',
+  travelMin: '',
+  addressId: '',
+  address: { street: '' },
+  accessInstructions: '',
+};
+
+/** Lugar inicial: el de la cita existente o, en una nueva, el que corresponde al perfil. */
+function initialPlace(a: Appointment | undefined, clinicId: string, profile: WorkProfile): FormState['place'] {
+  if (!profile.homeVisits) return 'clinic';
+  if (!profile.clinics) return 'home';
+  if (a) return a.clinicId ? 'clinic' : 'home';
+  return clinicId ? 'clinic' : 'home';
+}
+
+function tutorAddress(t: Tutor | undefined): Pick<FormState, 'addressId' | 'address'> {
+  const addr = t?.addresses.find((x) => x.primary) ?? t?.addresses[0];
+  return addr
+    ? { addressId: addr.id, address: { street: addr.street, comuna: addr.comuna, city: addr.city, directions: addr.directions } }
+    : { addressId: '', address: { street: '' } };
+}
+
+function fromAppt(
+  a: Appointment | undefined,
+  init: Partial<FormState>,
+  defaults: { duration: number; travel: number },
+  profile: WorkProfile,
+  t: Tables,
+): FormState {
+  const clinicId = a ? (a.clinicId ?? '') : (init.clinicId ?? '');
+  const place = initialPlace(a, clinicId, profile);
+  const home =
+    a && !a.clinicId
+      ? { addressId: a.addressId ?? '', address: { street: a.address.street, comuna: a.address.comuna, city: a.address.city, directions: a.address.directions } }
+      : tutorAddress(t.tutors.get(a?.tutorId ?? init.tutorId ?? ''));
   return {
     tutorId: a?.tutorId ?? init.tutorId ?? '',
     patientIds: a?.patientIds ?? init.patientIds ?? [],
@@ -45,7 +89,11 @@ function fromAppt(a: Appointment | undefined, init: Partial<FormState>, defaults
     durationMin: String(a?.durationMin ?? defaults.duration),
     visitType: a?.visitType ?? 'consultation',
     reason: a?.reason ?? '',
-    clinicId: a ? (a.clinicId ?? '') : (init.clinicId ?? ''),
+    place,
+    clinicId,
+    travelMin: a?.travelMin !== undefined ? String(a.travelMin) : profile.homeVisits ? String(defaults.travel) : '',
+    ...home,
+    accessInstructions: a?.accessInstructions ?? '',
     equipment: a?.equipment ?? '',
     precautions: a?.precautions ?? '',
     notes: a?.notes ?? '',
@@ -66,6 +114,8 @@ export function AppointmentForm() {
   const navigate = useNavigate();
   const tables = useTables();
   const settings = useSettings();
+  const profile = profileOf(settings);
+  const w = apptWords(profile);
   const existing = id ? tables.appointments.get(id) : undefined;
 
   const init = useMemo<Partial<FormState>>(() => {
@@ -82,9 +132,10 @@ export function AppointmentForm() {
   }, []);
 
   const form = useFormDraft<FormState>(`form:appointment:${id ?? 'new'}`, () => {
-    return fromAppt(existing, init, { duration: settings.agenda.defaultDurationMin });
+    return fromAppt(existing, init, { duration: settings.agenda.defaultDurationMin, travel: settings.agenda.defaultTravelMin }, profile, tables);
   });
-  const f = form.value;
+  // Un borrador guardado antes de existir el modo domicilio no trae esos campos.
+  const f: FormState = { ...HOME_FIELDS, ...(form.value as Partial<FormState>) } as FormState;
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [picker, setPicker] = useState(false);
@@ -93,12 +144,14 @@ export function AppointmentForm() {
   const pets = tutor ? patientsOfTutor(tables, tutor.id).filter((p) => p.status !== 'deceased' || f.patientIds.includes(p.id)) : [];
   const start = f.time ? fromLocalDateTime(f.date, f.time) : null;
   const duration = Number(f.durationMin || 0);
-  const clinic = f.clinicId ? tables.clinics.get(f.clinicId) : undefined;
+  const atHome = f.place === 'home';
+  const travel = atHome && f.travelMin !== '' ? Number(f.travelMin) : undefined;
+  const clinic = !atHome && f.clinicId ? tables.clinics.get(f.clinicId) : undefined;
   const clinics = clinicsSorted(tables, true).filter((c) => c.active || c.id === f.clinicId);
 
   const issues = useMemo(
-    () => (start && duration > 0 ? scheduleIssues(tables, settings, { id, start, durationMin: duration, clinicId: f.clinicId || undefined }) : []),
-    [tables, settings, id, start, duration, f.clinicId],
+    () => (start && duration > 0 ? scheduleIssues(tables, settings, { id, start, durationMin: duration, travelMin: travel, clinicId: (!atHome && f.clinicId) || undefined }) : []),
+    [tables, settings, id, start, duration, travel, atHome, f.clinicId],
   );
 
   const errors = {
@@ -107,6 +160,7 @@ export function AppointmentForm() {
     date: !isISODate(f.date) ? 'Fecha inválida' : null,
     time: !f.time ? 'Indica la hora' : null,
     duration: !(duration >= 5 && duration <= 1440) ? 'Duración entre 5 y 1440 minutos' : null,
+    street: atHome && !f.address.street.trim() ? 'Indica la dirección de atención' : null,
   };
   const hasErrors = Object.values(errors).some(Boolean);
 
@@ -118,6 +172,7 @@ export function AppointmentForm() {
       tutorId: tid,
       patientIds,
       clinicId: prev.clinicId || suggestedClinic(tables, patientIds),
+      ...(profile.homeVisits ? tutorAddress(tables.tutors.get(tid)) : {}),
     }));
   };
 
@@ -126,6 +181,15 @@ export function AppointmentForm() {
       const patientIds = on ? [...prev.patientIds, pid] : prev.patientIds.filter((x) => x !== pid);
       return { ...prev, patientIds, clinicId: prev.clinicId || suggestedClinic(tables, patientIds) };
     });
+  };
+
+  const chooseAddress = (addressId: string) => {
+    const a = tutor?.addresses.find((x) => x.id === addressId);
+    form.set((prev) => ({
+      ...prev,
+      addressId,
+      address: a ? { street: a.street, comuna: a.comuna, city: a.city, directions: a.directions } : (prev.address ?? { street: '' }),
+    }));
   };
 
   const save = async () => {
@@ -154,12 +218,22 @@ export function AppointmentForm() {
       patientIds: f.patientIds,
       start,
       durationMin: duration,
-      travelMin: undefined,
       visitType: f.visitType,
       reason: emptyToUndef(f.reason),
-      clinicId: f.clinicId || undefined,
-      addressId: undefined,
-      address: { street: clinic?.street ?? '', comuna: clinic?.comuna, city: clinic?.city, directions: undefined },
+      ...(atHome
+        ? {
+            travelMin: travel,
+            clinicId: undefined,
+            addressId: f.addressId || undefined,
+            address: { street: f.address.street.trim(), comuna: emptyToUndef(f.address.comuna), city: emptyToUndef(f.address.city), directions: emptyToUndef(f.address.directions) },
+            accessInstructions: emptyToUndef(f.accessInstructions),
+          }
+        : {
+            travelMin: undefined,
+            clinicId: f.clinicId || undefined,
+            addressId: undefined,
+            address: { street: clinic?.street ?? '', comuna: clinic?.comuna, city: clinic?.city, directions: undefined },
+          }),
       equipment: emptyToUndef(f.equipment),
       precautions: emptyToUndef(f.precautions),
       notes: emptyToUndef(f.notes),
@@ -170,7 +244,7 @@ export function AppointmentForm() {
         ? await update('appointments', existing.id, (cur) => ({ ...cur, ...data }), { baseRev: existing.rev })
         : await insert('appointments', { ...data, status: 'pending', statusLog: [{ status: 'pending', at: nowISO() }], consultationIds: [] });
       await form.done();
-      toast.success(existing ? 'Cita actualizada' : 'Cita agendada');
+      toast.success(existing ? `${w.One} actualizada` : `${w.One} agendada`);
       navigate(`/agenda/${rec.id}`, { replace: true });
     } catch (e) {
       toast.error(friendlyError(e));
@@ -188,7 +262,7 @@ export function AppointmentForm() {
   return (
     <>
       <PageHeader
-        title={existing ? 'Editar cita' : 'Agendar cita'}
+        title={existing ? `Editar ${w.one}` : `Agendar ${w.one}`}
         back={existing ? `/agenda/${existing.id}` : '/agenda'}
         actions={
           <Button size="sm" onClick={save} loading={saving}>
@@ -247,9 +321,16 @@ export function AppointmentForm() {
                 <TimeInput value={f.time} onChange={(v) => form.setField('time', v)} />
               </Field>
             </div>
-            <Field label="Duración estimada" error={tried ? errors.duration : null}>
-              <IntegerInput value={f.durationMin} onChange={(v) => form.setField('durationMin', v)} unit="min" />
-            </Field>
+            <div className={atHome ? 'grid grid-cols-2 gap-3' : undefined}>
+              <Field label="Duración estimada" error={tried ? errors.duration : null}>
+                <IntegerInput value={f.durationMin} onChange={(v) => form.setField('durationMin', v)} unit="min" />
+              </Field>
+              {atHome && (
+                <Field label="Traslado previo" hint="Minutos estimados para llegar.">
+                  <IntegerInput value={f.travelMin} onChange={(v) => form.setField('travelMin', v)} unit="min" />
+                </Field>
+              )}
+            </div>
             {issues.length > 0 && (
               <div className="space-y-1.5">
                 {issues.map((i, k) => (
@@ -279,27 +360,65 @@ export function AppointmentForm() {
           </Card>
         </Section>
 
-        <Section title="Clínica">
-          <Card className="space-y-3">
-            {clinics.length === 0 ? (
-              <Notice tone="neutral">Aún no registras clínicas. Agrégalas en la pestaña Clínicas para elegir dónde será la cita.</Notice>
-            ) : (
-              <Field label="Clínica de la cita">
-                <Select value={f.clinicId} onChange={(e) => form.setField('clinicId', e.target.value)}>
-                  <option value="">Sin clínica</option>
-                  {clinics.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
+        {profile.homeVisits && profile.clinics && (
+          <Section title="Lugar de atención">
+            <Card>
+              <Field label="Dónde es la atención">
+                <Select value={f.place} onChange={(e) => form.setField('place', e.target.value as FormState['place'])}>
+                  <option value="clinic">En una clínica</option>
+                  <option value="home">A domicilio</option>
                 </Select>
               </Field>
-            )}
-          </Card>
-        </Section>
+            </Card>
+          </Section>
+        )}
+
+        {atHome ? (
+          <Section title="Dirección de atención">
+            <Card className="space-y-4">
+              {tutor && tutor.addresses.length > 0 && (
+                <Field label="Usar dirección del tutor">
+                  <Select value={f.addressId} onChange={(e) => chooseAddress(e.target.value)} aria-label="Dirección del tutor">
+                    {tutor.addresses.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {(a.label ? `${a.label}: ` : '') + a.street}
+                      </option>
+                    ))}
+                    <option value="">Otra dirección</option>
+                  </Select>
+                </Field>
+              )}
+              <AddressFields value={f.address} onChange={(v) => form.setField('address', v)} showLabel={false} streetError={tried ? errors.street : null} />
+            </Card>
+          </Section>
+        ) : (
+          <Section title="Clínica">
+            <Card className="space-y-3">
+              {clinics.length === 0 ? (
+                <Notice tone="neutral">Aún no registras clínicas. Agrégalas en la pestaña Clínicas para elegir dónde será la cita.</Notice>
+              ) : (
+                <Field label="Clínica de la cita">
+                  <Select value={f.clinicId} onChange={(e) => form.setField('clinicId', e.target.value)}>
+                    <option value="">Sin clínica</option>
+                    {clinics.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+            </Card>
+          </Section>
+        )}
 
         <Section title="Preparación">
           <Card className="space-y-4">
+            {atHome && (
+              <Field label={`Instrucciones de acceso para esta ${w.one}`}>
+                <TextArea value={f.accessInstructions} onChange={(e) => form.setField('accessInstructions', e.target.value)} minRows={2} />
+              </Field>
+            )}
             <Field label="Equipamiento especial">
               <TextArea value={f.equipment} onChange={(e) => form.setField('equipment', e.target.value)} minRows={2} placeholder="Balanza, bozal, kit de toma de muestras…" />
             </Field>

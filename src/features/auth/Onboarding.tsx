@@ -17,8 +17,11 @@ import { RecoveryKeyView } from './RecoveryKeyView';
 import { RestoreFromBackup } from './RestoreFromBackup';
 import { peekAuthPurpose } from '@/features/sync/auth';
 import { DEFAULT_APP_NAME } from '@/lib/platform';
+import { update } from '@/data/repo';
+import { defaultProfile } from '@/features/profile/profile';
+import { WorkProfileForm } from '@/features/profile/WorkProfileForm';
 
-type Step = 'welcome' | 'create' | 'recovery' | 'pin' | 'done' | 'restore';
+type Step = 'welcome' | 'create' | 'recovery' | 'profile' | 'pin' | 'done' | 'restore';
 
 export function Onboarding() {
   const [step, setStep] = useState<Step>(() => (peekAuthPurpose() === 'restore' ? 'restore' : 'welcome'));
@@ -41,9 +44,11 @@ export function Onboarding() {
   if (step === 'recovery')
     return (
       <AuthLayout title="Tu clave de recuperación" subtitle="Guárdala ahora. La necesitarás si olvidas tu contraseña o para abrir un respaldo en otro teléfono.">
-        <RecoveryKeyView recoveryKey={recoveryKey} onDone={() => setStep('pin')} />
+        <RecoveryKeyView recoveryKey={recoveryKey} onDone={() => setStep('profile')} />
       </AuthLayout>
     );
+
+  if (step === 'profile') return <ProfileStep onDone={() => setStep('pin')} />;
 
   if (step === 'pin') return <PinSetup onDone={() => setStep('done')} />;
 
@@ -68,7 +73,7 @@ export function Onboarding() {
   return (
     <AuthLayout
       title="Bienvenida"
-      subtitle="Herramienta privada para tus pacientes de distintas clínicas: fichas clínicas, recetas, cobros y la ruta del día."
+      subtitle="Herramienta privada para tus pacientes, a domicilio o en clínicas: agenda, fichas clínicas, recetas y cobros."
     >
       {showInstall && <InstallGuide />}
       <div className="card divide-y divide-sand-200">
@@ -190,6 +195,30 @@ function CreateAccount({ onBack, onCreated }: { onBack: () => void; onCreated: (
           </Button>
         </div>
       </form>
+    </AuthLayout>
+  );
+}
+
+function ProfileStep({ onDone }: { onDone: () => void }) {
+  const [value, setValue] = useState(() => defaultProfile());
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    try {
+      await update('settings', 'settings', (cur) => ({ ...cur, profile: value }));
+      onDone();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <AuthLayout title="Tu forma de trabajar" subtitle="Así la app te muestra solo las herramientas que usas.">
+      <WorkProfileForm value={value} onChange={setValue} />
+      <Button block size="lg" loading={busy} onClick={save}>
+        Guardar y seguir
+      </Button>
     </AuthLayout>
   );
 }

@@ -17,10 +17,13 @@ import { inventoryAlerts } from '@/features/inventory/stock';
 import { PatientAvatar } from '@/features/attachments/AttachmentViews';
 import { capitalizeFirst } from '@/lib/text';
 import { ClinicsSummary, TodayRoute } from './ClinicWidgets';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 export function Dashboard() {
   const tables = useTables();
   const settings = useSettings();
+  const work = useWorkProfile();
+  const w = apptWords(work);
   const profile = useProfile();
   const today = todayISO();
   const lastBackup = useMeta<string>('lastBackupAt', [tables.auditLog.size]);
@@ -60,18 +63,21 @@ export function Dashboard() {
   const firstName = profile?.fullName?.replace(/^(dra?\.?|dr\.?)\s+/i, '').split(' ')[0];
 
   const render: Record<DashboardSectionKey, ReactNode> = {
-    route: <TodayRoute key="route" />,
-    clinics: <ClinicsSummary key="clinics" />,
-    today: data.todays.length === 0 ? null : (
-      <Section key="today" title={`Citas de hoy (${data.todays.length})`} action={<Link to="/agenda" className="text-sm font-semibold text-brand-700">Agenda</Link>}>
-        {data.todays.length === 0 ? null : (
+    route: work.clinics ? <TodayRoute key="route" /> : null,
+    clinics: work.clinics ? <ClinicsSummary key="clinics" /> : null,
+    // Con clínicas, la ruta de hoy ya muestra el día; a domicilio, la sección se ve aunque no haya visitas.
+    today: data.todays.length === 0 && work.clinics ? null : (
+      <Section key="today" title={`${w.Many} de hoy (${data.todays.length})`} action={<Link to="/agenda" className="text-sm font-semibold text-brand-700">Agenda</Link>}>
+        {data.todays.length === 0 ? (
+          <p className="px-1 text-sm text-ink-500">No hay {w.many} agendadas para hoy.</p>
+        ) : (
           <List>
             {data.todays.map((a) => (
               <ListRow
                 key={a.id}
                 to={`/agenda/${a.id}`}
                 leading={<span className="w-12 text-center text-[15px] font-bold tabular text-ink-900">{formatTime(a.start)}</span>}
-                title={a.patientIds.map((id) => tables.patients.get(id)?.name).filter(Boolean).join(', ') || 'Cita'}
+                title={a.patientIds.map((id) => tables.patients.get(id)?.name).filter(Boolean).join(', ') || w.One}
                 subtitle={[tables.tutors.get(a.tutorId)?.fullName, a.address.comuna].filter(Boolean).join(' · ')}
                 trailing={<Badge tone={APPT_STATUS_TONE[a.status]}>{APPT_STATUS[a.status]}</Badge>}
               />
@@ -113,7 +119,7 @@ export function Dashboard() {
       </Section>
     ) : null,
     upcoming: data.upcoming.length ? (
-      <Section key="upcoming" title="Próximas citas (7 días)">
+      <Section key="upcoming" title={`Próximas ${w.many} (7 días)`}>
         <List>
           {data.upcoming.slice(0, 6).map((a) => (
             <ListRow
@@ -171,7 +177,7 @@ export function Dashboard() {
         <div className="grid grid-cols-3 gap-2">
           <QuickAction to="/consulta" icon={<Stethoscope className="size-5" />} label="Nueva consulta" primary />
           <QuickAction to="/pacientes/nuevo" icon={<UserPlus className="size-5" />} label="Nuevo paciente" />
-          <QuickAction to="/agenda/nueva" icon={<CalendarPlus className="size-5" />} label="Agendar cita" />
+          <QuickAction to="/agenda/nueva" icon={<CalendarPlus className="size-5" />} label={`Agendar ${w.one}`} />
         </div>
         {needsBackup && (
           <Notice tone="warning" icon={<DatabaseBackup className="size-5" />} title={backupDays === null ? 'Aún no has creado un respaldo' : `Último respaldo hace ${backupDays} días`}>

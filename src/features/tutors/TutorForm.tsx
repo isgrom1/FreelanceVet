@@ -19,6 +19,7 @@ import { isValidEmail } from '@/lib/text';
 import { emptyToUndef } from '@/lib/objects';
 import { useFormDraft } from '@/lib/useFormDraft';
 import { findTutorDuplicates } from './duplicates';
+import { useWorkProfile } from '@/features/profile/profile';
 
 interface FormState {
   fullName: string;
@@ -58,6 +59,7 @@ function fromTutor(t?: Tutor): FormState {
 
 export function TutorForm() {
   const { id } = useParams();
+  const work = useWorkProfile();
   const [params] = useSearchParams();
   const next = params.get('next');
   const navigate = useNavigate();
@@ -256,14 +258,14 @@ export function TutorForm() {
         )}
 
         <Section
-          title="Direcciones"
+          title={work.homeVisits ? 'Direcciones de atención' : 'Direcciones'}
           action={
             <Button size="sm" variant="ghost" icon={<Plus className="size-4" />} onClick={() => form.set((prev) => ({ ...prev, addresses: [...prev.addresses, { id: newId(), street: '', primary: prev.addresses.length === 0 }] }))}>
               Agregar
             </Button>
           }
         >
-          {f.addresses.length === 0 && <Notice tone="neutral">Sin direcciones. Es opcional.</Notice>}
+          {f.addresses.length === 0 && <Notice tone="neutral">{work.homeVisits ? 'Sin direcciones. Agrega al menos una para las visitas a domicilio.' : 'Sin direcciones. Es opcional.'}</Notice>}
           {f.addresses.map((a, i) => (
             <Card key={a.id} className="space-y-3">
               <div className="flex items-center justify-between">

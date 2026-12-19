@@ -20,6 +20,7 @@ import { similarity } from '@/lib/text';
 import { useFormDraft } from '@/lib/useFormDraft';
 import { saveAttachment } from '@/features/attachments/attachments';
 import { latestWeight } from './selectors';
+import { useWorkProfile } from '@/features/profile/profile';
 
 interface FormState {
   tutors: Array<{ tutorId: string; role: 'primary' | 'secondary' }>;
@@ -72,6 +73,7 @@ export function PatientForm() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const tables = useTables();
+  const work = useWorkProfile();
   const existing = id ? tables.patients.get(id) : undefined;
   const dogId = [...tables.species.values()].find((s) => s.builtin === 'dog')?.id ?? [...tables.species.values()][0]?.id ?? '';
   const lw = existing ? latestWeight(tables, existing.id) : undefined;
@@ -222,24 +224,26 @@ export function PatientForm() {
       <Page>
         {form.restorable && <DraftBanner at={form.restorable.at} onRestore={form.restore} onDiscard={form.discardDraft} />}
 
-        <Section title="Clínicas" description="Dónde se atiende este paciente. Puede ser más de una.">
-          <Card className="space-y-2">
-            {tables.clinics.size === 0 ? (
-              <p className="text-sm text-ink-500">Aún no registras clínicas. Puedes agregarlas en la pestaña Clínicas y asociarlas después.</p>
-            ) : (
-              clinicsSorted(tables, true)
-                .filter((c) => c.active || (f.clinicIds ?? []).includes(c.id))
-                .map((c) => (
-                  <Checkbox
-                    key={c.id}
-                    checked={(f.clinicIds ?? []).includes(c.id)}
-                    onChange={(v) => form.setField('clinicIds', v ? [...(f.clinicIds ?? []), c.id] : (f.clinicIds ?? []).filter((x) => x !== c.id))}
-                    label={c.name}
-                  />
-                ))
-            )}
-          </Card>
-        </Section>
+        {work.clinics && (
+          <Section title="Clínicas" description="Dónde se atiende este paciente. Puede ser más de una.">
+            <Card className="space-y-2">
+              {tables.clinics.size === 0 ? (
+                <p className="text-sm text-ink-500">Aún no registras clínicas. Puedes agregarlas en la pestaña Clínicas y asociarlas después.</p>
+              ) : (
+                clinicsSorted(tables, true)
+                  .filter((c) => c.active || (f.clinicIds ?? []).includes(c.id))
+                  .map((c) => (
+                    <Checkbox
+                      key={c.id}
+                      checked={(f.clinicIds ?? []).includes(c.id)}
+                      onChange={(v) => form.setField('clinicIds', v ? [...(f.clinicIds ?? []), c.id] : (f.clinicIds ?? []).filter((x) => x !== c.id))}
+                      label={c.name}
+                    />
+                  ))
+              )}
+            </Card>
+          </Section>
+        )}
 
         <Section title="Tutor(es)">
           <Card className="space-y-2">

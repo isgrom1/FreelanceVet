@@ -2,17 +2,25 @@ import { useSettings } from '@/data/hooks';
 import type { Settings, WorkProfile } from '@/data/schema';
 import { APP_ID } from '@/lib/identity';
 
-export type Specialty = 'nephrology';
+export type Specialty = 'nephrology' | 'anesthesia' | 'dermatology' | 'cardiology';
+
+/** Especialidades que se pueden elegir. Solo nefrología trae herramientas propias por ahora (etapa IRIS). */
+export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
+  { id: 'nephrology', label: 'Nefrología', tools: 'Agrega el registro de la etapa IRIS.' },
+  { id: 'anesthesia', label: 'Anestesia' },
+  { id: 'dermatology', label: 'Dermatología' },
+  { id: 'cardiology', label: 'Cardiología' },
+];
 
 /**
  * Perfil por defecto de cada instalación: reproduce exactamente lo que cada app mostraba antes de existir el perfil,
  * para que las cuentas existentes no noten ningún cambio.
  */
 const DEFAULT_PROFILES: Record<string, WorkProfile> = {
-  vetcasa: { homeVisits: true, clinics: false, specialties: [] },
-  freelancevet: { homeVisits: false, clinics: true, specialties: ['nephrology'] },
+  vetcasa: { kind: 'general', homeVisits: true, clinics: false, specialties: [] },
+  freelancevet: { kind: 'specialist', homeVisits: false, clinics: true, specialties: ['nephrology'] },
 };
-const FALLBACK: WorkProfile = { homeVisits: true, clinics: true, specialties: [] };
+const FALLBACK: WorkProfile = { kind: 'general', homeVisits: true, clinics: false, specialties: [] };
 
 export function defaultProfile(appId: string = APP_ID): WorkProfile {
   return DEFAULT_PROFILES[appId] ?? FALLBACK;
@@ -26,6 +34,14 @@ export function hasSpecialty(p: WorkProfile, s: Specialty): boolean {
   return p.specialties.includes(s);
 }
 
-export function useProfile(): WorkProfile {
+export function useWorkProfile(): WorkProfile {
   return profileOf(useSettings());
+}
+
+/** Palabras para las citas: "visita" si solo atiende a domicilio (como en DaniVet), "cita" en los demás casos. */
+export function apptWords(p: WorkProfile) {
+  const visit = p.homeVisits && !p.clinics;
+  return visit
+    ? { one: 'visita', One: 'Visita', many: 'visitas', Many: 'Visitas' }
+    : { one: 'cita', One: 'Cita', many: 'citas', Many: 'Citas' };
 }

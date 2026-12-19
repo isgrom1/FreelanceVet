@@ -1,4 +1,5 @@
 import {
+  Briefcase,
   BookOpen,
   Boxes,
   CalendarCog,
@@ -42,10 +43,13 @@ import { APP_VERSION } from '@/lib/platform';
 import { useAiConfig } from '@/features/ai/aiKey';
 import { syncAvailable } from '@/features/sync/config';
 import { FeedbackSheet } from './FeedbackSheet';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 const I = ({ children }: { children: ReactNode }) => <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">{children}</span>;
 
 export function MoreMenu() {
+  const work = useWorkProfile();
+  const w = apptWords(work);
   const profile = useProfile();
   const ai = useAiConfig();
   const [feedback, setFeedback] = useState(false);
@@ -56,8 +60,8 @@ export function MoreMenu() {
         <Section title="Clínica">
           <List>
             <ListRow to="/buscar" leading={<I><Search className="size-5" /></I>} title="Buscar" />
-            <ListRow to="/ruta" leading={<I><Route className="size-5" /></I>} title="Ruta del día" subtitle="Orden de las clínicas, distancias y mapa" />
-            <ListRow to="/agenda" leading={<I><CalendarDays className="size-5" /></I>} title="Agenda de citas" />
+            {work.clinics && <ListRow to="/ruta" leading={<I><Route className="size-5" /></I>} title="Ruta del día" subtitle="Orden de las clínicas, distancias y mapa" />}
+            <ListRow to="/agenda" leading={<I><CalendarDays className="size-5" /></I>} title={`Agenda de ${w.many}`} />
             <ListRow to="/tutores" leading={<I><UsersRound className="size-5" /></I>} title="Tutores" />
             <ListRow to="/preventivo" leading={<I><Syringe className="size-5" /></I>} title="Vacunas y desparasitaciones pendientes" />
             <ListRow to="/examenes" leading={<I><FlaskConical className="size-5" /></I>} title="Exámenes" />
@@ -73,10 +77,11 @@ export function MoreMenu() {
         </Section>
         <Section title="Configuración">
           <List>
+            <ListRow to="/ajustes/forma-de-trabajo" leading={<I><Briefcase className="size-5" /></I>} title="Mi forma de trabajar" subtitle="Especialidad y dónde atiendes" />
             <ListRow to="/ajustes/perfil" leading={<I><UserRound className="size-5" /></I>} title="Perfil profesional" subtitle="Datos, logo y firma para documentos" />
             <ListRow to="/ajustes/servicios" leading={<I><Tags className="size-5" /></I>} title="Servicios y precios" />
-            <ListRow to="/ajustes/domicilio" leading={<I><House className="size-5" /></I>} title="Punto de partida y rutas" subtitle="Tu casa y el cálculo de trayectos" />
-            <ListRow to="/ajustes/agenda" leading={<I><CalendarCog className="size-5" /></I>} title="Agenda y recordatorios" />
+            {work.clinics && <ListRow to="/ajustes/domicilio" leading={<I><House className="size-5" /></I>} title="Punto de partida y rutas" subtitle="Tu casa y el cálculo de trayectos" />}
+            <ListRow to="/ajustes/agenda" leading={<I><CalendarCog className="size-5" /></I>} title={work.homeVisits ? 'Agenda, traslados y recordatorios' : 'Agenda y recordatorios'} />
             <ListRow to="/ajustes/especies" leading={<I><PawPrint className="size-5" /></I>} title="Especies y rangos de referencia" />
             <ListRow to="/ajustes/medicamentos" leading={<I><Pill className="size-5" /></I>} title="Medicamentos frecuentes" />
             <ListRow to="/ajustes/pautas" leading={<I><Repeat className="size-5" /></I>} title="Pautas de vacunación y desparasitación" />

@@ -76,3 +76,11 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   o médico general; especialidad elegida de una lista; si atiende a domicilio o en clínicas), y la app muestra solo
   lo que le sirve. Permitiría juntar esta app y DaniVet en una sola. Es un cambio grande: conversarlo con Isaac antes.
   Cobrar o vender la app requiere su autorización explícita (ver reglas).
+
+## Unificación con DaniVet (plan en `docs/plan-unificacion.md`)
+
+- Identidad interna por instalación: `VITE_APP_ID` (`src/lib/identity.ts`): `freelancevet` aquí, `vetcasa` para DaniVet. No cambiarla.
+- Perfil de trabajo (`settings.profile`, `src/features/profile/`): medicina general o especialidad, y a domicilio / en clínicas / ambas.
+  Sin perfil guardado se usa el de la instalación (FreelanceVet: clínicas + nefrología), así nada cambia para cuentas existentes.
+  Se pregunta al crear la cuenta y se cambia en Más › Mi forma de trabajar. Solo muestra u oculta herramientas; no borra datos.
+- Etapas A, B y C publicadas en 0.5.0. Pendiente: D (DaniVet desde este código), E (selector de contexto, vista semanal), F (piloto).

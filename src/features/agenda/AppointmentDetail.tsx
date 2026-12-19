@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Ban, CalendarPlus, CheckCheck, Clock, MessageCircle, Pencil, Receipt, Stethoscope, Trash2 } from 'lucide-react';
+import { Ban, CalendarPlus, Car, CheckCheck, Clock, MessageCircle, Pencil, Receipt, Stethoscope, Trash2 } from 'lucide-react';
 import { PageHeader, Page } from '@/components/layout';
 import { ActionLink, Button, LinkButton } from '@/components/Button';
 import { Badge, Card, KeyValue, List, ListRow, Notice, Section } from '@/components/Card';
@@ -14,6 +14,7 @@ import type { AppointmentStatus } from '@/data/schema';
 import { formatDate, formatDateTime, formatTime } from '@/lib/dates';
 import { nowISO } from '@/lib/ids';
 import { addressText } from '@/lib/maps';
+import { apptWords, profileOf } from '@/features/profile/profile';
 import { whatsappHref } from '@/lib/phone';
 import { downloadFile, shareFile } from '@/lib/share';
 import { cn } from '@/lib/cn';
@@ -53,6 +54,8 @@ export function AppointmentDetail() {
   const consultations = a.consultationIds.map((cid) => tables.consultations.get(cid)).filter((c): c is NonNullable<typeof c> => !!c);
   const appName = profile?.appName || DEFAULT_APP_NAME;
   const clinic = a.clinicId ? tables.clinics.get(a.clinicId) : undefined;
+  const homeVisit = profileOf(settings).homeVisits && !a.clinicId;
+  const w = apptWords(profileOf(settings));
 
   const setStatus = async (status: AppointmentStatus) => {
     try {
@@ -110,7 +113,7 @@ export function AppointmentDetail() {
   const exportCalendar = async () => {
     const ics = appointmentIcs(tables, settings, a, appName);
     const blob = new Blob([ics], { type: 'text/calendar' });
-    const name = `cita-${formatDate(a.start).replace(/\//g, '-')}.ics`;
+    const name = `${w.one}-${formatDate(a.start).replace(/\//g, '-')}.ics`;
     try {
       const r = await shareFile(blob, name);
       if (r === 'unsupported') downloadFile(blob, name);
@@ -130,7 +133,7 @@ export function AppointmentDetail() {
     b.update('appointments', a.id, (cur) => ({ ...cur, status: 'completed', statusLog: [...cur.statusLog, { status: 'completed', at: nowISO() }] }));
     try {
       await b.commit();
-      toast.success('Cita completada');
+      toast.success(`${w.One} completada`);
     } catch (e) {
       toast.error(friendlyError(e));
     }
@@ -156,6 +159,7 @@ export function AppointmentDetail() {
               <p className="text-lg font-bold">{capitalizeFirst(formatDate(a.start, 'long'))}</p>
               <p className="flex items-center gap-1 text-[15px] text-ink-600">
                 <Clock className="size-4" /> {formatTime(a.start)}–{formatTime(apptEnd(a))} ({a.durationMin} min)
+                {homeVisit && a.travelMin !== undefined && ` · traslado ${a.travelMin} min`}
               </p>
             </div>
             <Badge tone={APPT_STATUS_TONE[a.status]}>{APPT_STATUS[a.status]}</Badge>
@@ -168,7 +172,7 @@ export function AppointmentDetail() {
         </Card>
 
         {a.status !== 'cancelled' && (
-          <Section title="Estado de la cita">
+          <Section title={`Estado de la ${w.one}`}>
             <div className="grid grid-cols-5 gap-1">
               {FLOW.map((s, i) => (
                 <button
@@ -212,7 +216,7 @@ export function AppointmentDetail() {
         )}
         {a.status === 'in_progress' && consultations.length > 0 && consultations.every((c) => c.status !== 'draft') && (
           <Button block variant="soft" icon={<CheckCheck className="size-5" />} onClick={markCompleted}>
-            Marcar cita como completada
+            Marcar {w.one} como completada
           </Button>
         )}
 
@@ -253,10 +257,11 @@ export function AppointmentDetail() {
             </Card>
           </Section>
         ) : (
-          addressText(a.address) && (
-            <Section title="Lugar">
+          (homeVisit || addressText(a.address)) && (
+            <Section title={homeVisit ? 'Dirección' : 'Lugar'}>
               <Card className="space-y-2">
-                <p className="text-[15px] font-medium">{addressText(a.address)}</p>
+                <p className="text-[15px] font-medium">{addressText(a.address) || 'Sin dirección'}</p>
+                {homeVisit && a.address.directions && <p className="whitespace-pre-wrap rounded-lg bg-sand-100 p-2 text-sm">{a.address.directions}</p>}
                 <MapLinks address={a.address} />
               </Card>
             </Section>
@@ -279,6 +284,11 @@ export function AppointmentDetail() {
           <LinkButton to={`/finanzas/cobros/nuevo?appointmentId=${a.id}`} variant="secondary" icon={<Receipt className="size-4" />}>
             Cobrar
           </LinkButton>
+          {homeVisit && (
+            <LinkButton to={`/finanzas/gastos/nuevo?appointmentId=${a.id}&categoria=travel`} variant="secondary" icon={<Car className="size-4" />}>
+              Gasto de traslado
+            </LinkButton>
+          )}
           {a.status !== 'cancelled' ? (
             <Button variant="secondary" className="text-red-700" icon={<Ban className="size-4" />} onClick={cancel}>
               Cancelar cita

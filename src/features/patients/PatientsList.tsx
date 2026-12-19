@@ -13,7 +13,7 @@ import { PatientAvatar } from '@/features/attachments/AttachmentViews';
 import { clinicsSorted } from '@/features/clinics/selectors';
 import { ClinicBadge } from '@/features/clinics/ClinicDot';
 import { IrisBadge, latestRenalStages } from '@/features/nephro/RenalStage';
-import { hasSpecialty, useProfile } from '@/features/profile/profile';
+import { hasSpecialty, useWorkProfile } from '@/features/profile/profile';
 
 export function PatientsList() {
   const tables = useTables();
@@ -50,7 +50,7 @@ export function PatientsList() {
     return m;
   }, [tables]);
 
-  const nephro = hasSpecialty(useProfile(), 'nephrology');
+  const nephro = hasSpecialty(useWorkProfile(), 'nephrology');
   const irisByPatient = useMemo(() => (nephro ? latestRenalStages(tables) : new Map<string, never>()), [tables, nephro]);
 
   const rows = useMemo(() => {
