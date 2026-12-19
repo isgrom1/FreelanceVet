@@ -72,7 +72,7 @@ export function ClinicForm() {
       .filter((r) => r.amount.replace(/\D/g, ''))
       .map((r, i) => ({ id: r.id, name: r.name.trim() || (i === 0 ? 'Atención' : ''), amountCLP: Number(r.amount.replace(/\D/g, '')) }));
     if (filled.some((r) => !r.name)) {
-      toast.error('Ponle nombre a cada monto (por ejemplo: Control, Anestesia).');
+      toast.error('Ponle nombre a cada monto (por ejemplo: Control, Urgencia).');
       return;
     }
     setBusy(true);
@@ -191,7 +191,7 @@ export function ClinicForm() {
             {rates.map((r, i) => (
               <div key={r.id} className={i > 0 ? 'space-y-2 border-t border-sand-200 pt-3' : 'space-y-2'}>
                 {(rates.length > 1 || i > 0) && (
-                  <Field label={i === 0 ? 'Nombre del monto habitual' : `Nombre del monto ${i + 1}`} hint={i === 0 ? 'Se usa cuando no eliges otro.' : 'Por ejemplo: Control, Anestesia cirugía mayor.'}>
+                  <Field label={i === 0 ? 'Nombre del monto habitual' : `Nombre del monto ${i + 1}`} hint={i === 0 ? 'Se usa cuando no eliges otro.' : 'Por ejemplo: Control, Urgencia, Procedimiento.'}>
                     <TextInput value={r.name} onChange={(e) => setRate(i, { name: e.target.value })} maxLength={120} />
                   </Field>
                 )}

@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.4.0',
+    date: '2026-12-19',
+    items: [
+      'Nuevo: sincronización con Google Drive. Mantiene los mismos datos en tu computador, iPad y teléfono. Actívala en Más › Sincronización con Google Drive.',
+      'Todo se cifra en tu dispositivo antes de subir: en tu Drive queda una carpeta que nadie puede leer sin tu contraseña.',
+      'En un dispositivo nuevo, elige «Restaurar desde un respaldo › Traer desde Google Drive» e ingresa tu contraseña.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-19',
     items: [
