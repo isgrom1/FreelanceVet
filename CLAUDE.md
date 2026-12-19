@@ -54,7 +54,7 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   En este entorno, `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` si Playwright no encuentra su navegador.
 
 - Etapa 2: sincronizar el teléfono Android, el iPad y el computador mediante una copia cifrada en el Google Drive de la usuaria.
-- Etapa 3: resumen diario de correos con Google Apps Script en la cuenta de la usuaria, sin IA y de solo lectura: hecho en `docs/resumen-correos/` (19-12-2026). Falta confirmar que funcione en su cuenta (paso 8 del README).
+- Etapa 3: resumen diario de correos con Google Apps Script en la cuenta de la usuaria, sin IA y de solo lectura: hecho en `docs/resumen-correos/` (19-12-2026). Instalado en su cuenta el 19-12-2026 por Isaac (Asistencia rápida): ejecución correcta y activador diario `resumenDiario` creado; falta revisar el contenido del primer resumen real.
 - La usuaria es especialista en nefrología: posibles mejoras propias (etapa IRIS, SDMA, presión arterial) si ella las pide.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.
 - Idea de Isaac para ofrecer la app a más profesionales (18-12-2026; aún no se implementa ni se planifica): una
