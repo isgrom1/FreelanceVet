@@ -1,7 +1,7 @@
 # FreelanceVet: guía para trabajar en este repositorio
 
 App web instalable (PWA) para una médica veterinaria que trabaja **a boleta en varias clínicas** en Chile.
-Se usa en su teléfono Android y en su iPad; el 18-12-2026 Isaac contó que ella va a conseguir un computador. Todo funciona en el dispositivo, cifrado, sin servidor.
+Se usa en su teléfono Android, su iPad y su computador. El 19-12-2026 creó su cuenta en el computador (app instalada desde Edge), que por ahora es su dispositivo principal. Todo funciona en el dispositivo, cifrado, sin servidor.
 Se publica en **https://isgrom1.github.io/FreelanceVet/** (GitHub Pages; el repositorio debe ser público).
 
 Nació como copia de DaniVet (app para atención a domicilio, repositorio `isgrom1/DaniVet`), pero es **otra app**:
