@@ -7,7 +7,7 @@ import { freshAccount, makePatient, makeTutor } from '@/test/helpers';
 import { extractPdfText } from '@/test/pdfText';
 import { todayISO } from '@/lib/dates';
 import { newConsultation } from '@/features/consultations/model';
-import { consultationPdf, documentPdf, joinNames, ownerInstructionsPdf, prescriptionPdf, receiptPdf, vaccineCertificatePdf } from './builders';
+import { consultationPdf, documentPdf, imagingStudyPdf, joinNames, ownerInstructionsPdf, prescriptionPdf, receiptPdf, vaccineCertificatePdf } from './builders';
 import { sanitize } from './engine';
 
 async function text(blob: Blob) {
@@ -180,5 +180,31 @@ describe('indicaciones al tutor', () => {
     expect(joinNames(['Pipu', 'Hilda'])).toBe('Pipu e Hilda');
     expect(joinNames(['Pipu', 'Hielo'])).toBe('Pipu y Hielo');
     expect(joinNames(['Pipu', 'Ian'])).toBe('Pipu y Ian');
+  });
+  it('informe de imagen con hallazgos, medidas comparadas con el estudio anterior, conclusión y adendas', async () => {
+    await freshAccount();
+    const p = await makePatient((await makeTutor('Ana Pérez')).id, 'Kiara');
+    const { createStudy, finalizeStudy, addAddendum } = await import('@/features/imaging/imaging');
+    const a = await createStudy({ patientId: p.id, modality: 'abdominal_us', date: '2026-11-02' });
+    await update('imagingStudies', a.id, { measurements: [{ key: 'kidney_l_length', label: 'Riñón izquierdo, longitud', unit: 'cm', value: 4.1 }], conclusion: 'Primera.' });
+    await finalizeStudy(a.id);
+    const b = await createStudy({ patientId: p.id, modality: 'abdominal_us', date: '2026-12-10' });
+    await update('imagingStudies', b.id, (cur) => ({
+      ...cur,
+      reason: 'Control de nefropatía.',
+      sections: cur.sections.map((s) => (s.key === 'kidney_l' ? { ...s, findings: 'Pérdida leve de la diferenciación corticomedular.' } : s)),
+      measurements: [{ key: 'kidney_l_length', label: 'Riñón izquierdo, longitud', unit: 'cm', value: 4.6 }],
+      conclusion: 'Cambios compatibles con nefropatía crónica.',
+    }));
+    let r = await text(await imagingStudyPdf(b.id));
+    expect(r.text).toContain('BORRADOR');
+    await finalizeStudy(b.id);
+    await addAddendum(b.id, 'Se revisó el bazo: sin cambios.');
+    r = await text(await imagingStudyPdf(b.id));
+    expect(r.text).not.toContain('BORRADOR');
+    for (const s of ['Ecografía abdominal', 'Kiara', 'MOTIVO DEL ESTUDIO', 'Control de nefropatía.', 'Riñón izquierdo', 'Pérdida leve', '4,6 cm', 'Anterior (02-11-2026)', '4,1 cm', 'Cambios compatibles', 'ADENDA DEL', 'Se revisó el bazo'])
+      expect(r.text).toContain(s);
+    // Las secciones sin hallazgos no aparecen.
+    expect(r.text).not.toContain('Páncreas');
   });
 });

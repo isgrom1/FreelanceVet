@@ -217,6 +217,7 @@ export const TABLE_LABEL: Record<string, string> = {
   patients: 'Paciente',
   weights: 'Peso',
   renalStages: 'Etapa IRIS',
+  imagingStudies: 'Estudio de imagen',
   appointments: 'Cita',
   consultations: 'Consulta',
   diagnoses: 'Diagnóstico',

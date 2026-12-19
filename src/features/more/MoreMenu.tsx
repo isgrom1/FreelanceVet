@@ -24,6 +24,7 @@ import {
   Receipt,
   Repeat,
   Scale,
+  ScanLine,
   ScanText,
   Search,
   ShieldCheck,
@@ -44,7 +45,7 @@ import { APP_VERSION } from '@/lib/platform';
 import { useAiConfig } from '@/features/ai/aiKey';
 import { mailAvailable, syncAvailable } from '@/features/sync/config';
 import { FeedbackSheet } from './FeedbackSheet';
-import { apptWords, useWorkProfile } from '@/features/profile/profile';
+import { apptWords, hasSpecialty, useWorkProfile } from '@/features/profile/profile';
 
 const I = ({ children }: { children: ReactNode }) => <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">{children}</span>;
 
@@ -66,6 +67,7 @@ export function MoreMenu() {
             <ListRow to="/tutores" leading={<I><UsersRound className="size-5" /></I>} title="Tutores" />
             <ListRow to="/preventivo" leading={<I><Syringe className="size-5" /></I>} title="Vacunas y desparasitaciones pendientes" />
             <ListRow to="/examenes" leading={<I><FlaskConical className="size-5" /></I>} title="Exámenes" />
+            {hasSpecialty(work, 'imaging') && <ListRow to="/estudios" leading={<I><ScanLine className="size-5" /></I>} title="Estudios de imagen" subtitle="Informes, borradores por informar y comparación" />}
             <ListRow to="/tareas" leading={<I><ListTodo className="size-5" /></I>} title="Tareas de seguimiento" />
             {mailAvailable() && <ListRow to="/correo" leading={<I><Mail className="size-5" /></I>} title="Pendientes del correo" subtitle="Prueba · lee tu Gmail sin guardar nada" />}
             <ListRow to="/historial" leading={<I><History className="size-5" /></I>} title="Historial de cambios" />

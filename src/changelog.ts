@@ -18,6 +18,17 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.2.0',
+    date: '2026-12-19',
+    items: [
+      'Nuevo para imagenólogas e imagenólogos: actívalo en Más › Mi forma de trabajar › Imagenología.',
+      'Estudios de imagen desde la ficha del paciente: informe por plantilla (ecografía abdominal, ecocardiografía, radiografías y ecografía ocular), frases frecuentes, medidas, imágenes y PDF.',
+      'Compara con el estudio anterior y ve la evolución de cada medida. Un informe finalizado solo se corrige con una adenda.',
+      'Los estudios informados entran en el cobro del mes de la clínica que los derivó.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.1.0',
     date: '2026-12-19',
     items: [

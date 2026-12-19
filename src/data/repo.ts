@@ -24,6 +24,7 @@ const AUDITED = new Set<TableName>([
   'patients',
   'weights',
   'renalStages',
+  'imagingStudies',
   'appointments',
   'consultations',
   'diagnoses',
@@ -245,6 +246,14 @@ function guardLocked(table: TableName, before: Record<string, unknown>, after: R
       return;
     }
     throw new LockedRecordError();
+  }
+  if (table === 'imagingStudies' && before.status === 'final') {
+    // Informe finalizado: solo se agregan adendas (sin cambiar las anteriores) o se ajusta el monto de la clínica.
+    if (allow(['clinicRateId'])) return;
+    const prev = (before.addenda as unknown[] | undefined) ?? [];
+    const next = (after.addenda as unknown[] | undefined) ?? [];
+    if (allow(['addenda', 'clinicRateId']) && next.length > prev.length && JSON.stringify(next.slice(0, prev.length)) === JSON.stringify(prev)) return;
+    throw new LockedRecordError('El informe está finalizado. Para corregirlo, agrega una adenda.');
   }
   if (table === 'consultations' && before.status === 'voided') throw new LockedRecordError('La consulta está anulada.');
   if ((table === 'diagnoses' || table === 'treatments') && parentConsultationFinal(before)) {

@@ -117,6 +117,8 @@ export const settingsSchema = z.object({
    * Rangos de referencia de exámenes que la profesional copió de un informe y pidió recordar,
    * por especie, laboratorio y analito (clave "especie|laboratorio|analito"). La app no trae rangos propios.
    */
+  /** Imagenología: frases frecuentes que la profesional guardó, por sección (clave de la sección). */
+  imagingPhrases: z.record(z.string().max(60), z.array(z.string().max(2000)).max(60)).optional(),
   labRanges: z
     .record(z.string().max(300), z.object({ low: z.number().optional(), high: z.number().optional(), unit: z.string().max(40).optional() }))
     .optional(),
@@ -411,6 +413,46 @@ export const renalStageSchema = z.object({
   notes: text,
 });
 export type RenalStage = z.infer<typeof renalStageSchema>;
+
+/**
+ * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
+ * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
+ */
+export const imagingModality = z.enum(['abdominal_us', 'echo', 'thoracic_rx', 'abdominal_rx', 'skeletal_rx', 'ocular_us', 'other']);
+export type ImagingModality = z.infer<typeof imagingModality>;
+
+export const imagingStudySchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  modality: imagingModality,
+  /** Nombre propio del estudio (obligatorio en «Otro»; opcional en el resto). */
+  title: short,
+  /** Clínica que derivó y monto que corresponde cobrarle por el estudio. */
+  clinicId: optRef,
+  clinicRateId: z.string().max(60).optional(),
+  referringVet: short,
+  reason: text,
+  /** Contención o sedación, tal como la describe la profesional. */
+  restraint: short,
+  /** Hallazgos por sección (órgano o región) de la plantilla, más las que ella agregue. */
+  sections: z.array(z.object({ key: z.string().min(1).max(60), title: z.string().min(1).max(120), findings: text })),
+  measurements: z.array(
+    z.object({
+      key: z.string().min(1).max(80),
+      label: z.string().min(1).max(120),
+      unit: z.string().max(20),
+      value: z.number().finite(),
+    }),
+  ),
+  conclusion: text,
+  recommendations: text,
+  status: z.enum(['draft', 'final']),
+  finalizedAt: isoDateTime.optional(),
+  /** Adendas posteriores a la finalización, en orden. */
+  addenda: z.array(z.object({ at: isoDateTime, text: z.string().min(1).max(20000) })).optional(),
+});
+export type ImagingStudy = z.infer<typeof imagingStudySchema>;
 
 // ---------------------------------------------------------------------------
 // Agenda
@@ -792,10 +834,11 @@ export type Exam = z.infer<typeof examSchema>;
 
 export const attachmentSchema = z.object({
   ...base,
-  ownerKind: z.enum(['patient', 'consultation', 'exam', 'document', 'profile']),
+  ownerKind: z.enum(['patient', 'consultation', 'exam', 'document', 'profile', 'study']),
   patientId: optRef,
   consultationId: optRef,
   examId: optRef,
+  studyId: optRef,
   documentId: optRef,
   kind: z.enum(['photo', 'document', 'lab_result', 'signature', 'logo', 'other']),
   fileName: z.string().max(300),
@@ -1038,6 +1081,7 @@ export const schemas = {
   patients: patientSchema,
   weights: weightSchema,
   renalStages: renalStageSchema,
+  imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,
   diagnoses: diagnosisSchema,

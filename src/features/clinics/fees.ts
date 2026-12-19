@@ -1,5 +1,5 @@
 import type { Tables } from '@/data/store';
-import type { Clinic, Consultation } from '@/data/schema';
+import type { Clinic, Consultation, ImagingStudy } from '@/data/schema';
 import { localDateOf } from '@/lib/dates';
 import { rateFor, ratesOf } from './rates';
 
@@ -19,6 +19,12 @@ export interface MonthFees {
   month: string;
   finals: Consultation[];
   drafts: Consultation[];
+  /** Estudios de imagen derivados por la clínica e informados (finalizados) en el mes. */
+  studies: ImagingStudy[];
+  /** Estudios del mes aún en borrador (no se suman). */
+  draftStudies: ImagingStudy[];
+  /** Total de atenciones y estudios que se cobran. */
+  count: number;
   /** Monto habitual (el primero), o undefined si la clínica no tiene montos. */
   fee: number | undefined;
   /** Atenciones agrupadas por monto, en el orden de la clínica. */
@@ -34,10 +40,13 @@ export function clinicMonthFees(t: Tables, clinic: Clinic, month: string): Month
   const inMonth = [...t.consultations.values()].filter((c) => c.clinicId === clinic.id && c.status !== 'voided' && localDateOf(c.startedAt).startsWith(month));
   const finals = inMonth.filter((c) => c.status === 'final').sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   const drafts = inMonth.filter((c) => c.status === 'draft');
+  const studiesInMonth = [...t.imagingStudies.values()].filter((st) => st.clinicId === clinic.id && st.date.startsWith(month));
+  const studies = studiesInMonth.filter((st) => st.status === 'final').sort((a, b) => a.date.localeCompare(b.date));
+  const draftStudies = studiesInMonth.filter((st) => st.status === 'draft');
   const rates = ratesOf(clinic);
   const fee = rates[0]?.amountCLP;
   const counts = new Map<string, number>();
-  for (const c of finals) {
+  for (const c of [...finals, ...studies]) {
     const r = rateFor(clinic, c);
     if (r) counts.set(r.id, (counts.get(r.id) ?? 0) + 1);
   }
@@ -45,5 +54,5 @@ export function clinicMonthFees(t: Tables, clinic: Clinic, month: string): Month
   const gross = byRate.reduce((s, r) => s + r.subtotal, 0);
   const rate = honorariosRetentionRate(Number(month.slice(0, 4)));
   const retention = Math.round(gross * rate);
-  return { month, finals, drafts, fee, byRate, gross, retention, net: gross - retention, rate };
+  return { month, finals, drafts, studies, draftStudies, count: finals.length + studies.length, fee, byRate, gross, retention, net: gross - retention, rate };
 }

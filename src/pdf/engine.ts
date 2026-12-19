@@ -472,6 +472,37 @@ export class PdfWriter {
     });
   }
 
+  /** Imágenes en una grilla (2 por fila), cada una con su leyenda opcional. Las que no son JPEG se omiten. */
+  async images(list: Array<{ bytes: Uint8Array; caption?: string }>, perRow = 2) {
+    const gap = 10;
+    const cellW = (this.contentWidth - gap * (perRow - 1)) / perRow;
+    const embedded: Array<{ img: PDFImage; caption?: string }> = [];
+    for (const it of list) {
+      try {
+        embedded.push({ img: await this.doc.embedJpg(it.bytes), caption: it.caption });
+      } catch {
+        /* imagen no compatible: se omite */
+      }
+    }
+    for (let i = 0; i < embedded.length; i += perRow) {
+      const row = embedded.slice(i, i + perRow);
+      const heights = row.map(({ img }) => Math.min((img.height / img.width) * cellW, 230));
+      const rowH = Math.max(...heights) + (row.some((r) => r.caption) ? 14 : 0);
+      this.ensure(rowH + gap);
+      row.forEach(({ img, caption }, k) => {
+        const h = heights[k];
+        const w = (img.width / img.height) * h;
+        const x = this.margin + k * (cellW + gap) + (cellW - w) / 2;
+        this.page.drawImage(img, { x, y: this.y - h, width: w, height: h });
+        if (caption) {
+          const line = this.wrap(sanitize(caption), this.font, 8, cellW)[0] ?? '';
+          this.page.drawText(line, { x: this.margin + k * (cellW + gap), y: this.y - h - 10, size: 8, font: this.font, color: MUTED });
+        }
+      });
+      this.y -= rowH + gap;
+    }
+  }
+
   async signature(o: { image?: Uint8Array; name?: string; lines?: string[]; caption?: string; x?: number; width?: number }) {
     const width = o.width ?? 220;
     const x = o.x ?? this.width - this.margin - width;

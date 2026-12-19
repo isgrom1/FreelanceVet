@@ -75,9 +75,6 @@ usarlas dentro de la app hay que pedir permiso por escrito.
 | **Comportamiento** | Diario de incidentes con desencadenantes y videos. Plan de manejo en PDF. |
 | **Exóticos y medicina felina** | Especies propias con sus rangos de referencia (los ingresa ella), peso con gráfico y registro de manejo. |
 
-**Idea transversal:** una "hoja para el tutor" en PDF o WhatsApp para que anote en casa (respiraciones, crisis, picazón,
-glucosa) y la profesional lo ingrese en el control. Sin portal para tutores ni servidor.
-
 ## Orden propuesto
 
 1. Imagenología, fase 1 (sin DICOM).

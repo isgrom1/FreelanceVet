@@ -76,6 +76,11 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   permisos restringidos (gratis) y, si Google no acepta la exención por procesar todo en el dispositivo, auditoría CASA anual
   (≈ US$500–900 la básica); pagarla necesita autorización de Isaac.
 - Varios montos por clínica (0.3.0): `clinics.rates` (el primero es el habitual y se copia en `feePerConsultationCLP`); cada consulta puede guardar `clinicRateId`, que es dato de cobro y puede cambiarse en una consulta finalizada sin enmienda (excepción en `guardLocked`). Idea de una amiga anestesista de Isaac.
+- Imagenología fase 1 (2.2.0, `src/features/imaging/`, propuesta en `docs/especialidades.md`): tabla `imagingStudies` (estudio por
+  paciente con modalidad, secciones, medidas, conclusión, adendas); plantillas en `templates.ts` solo con nombres y unidades,
+  **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
+  adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
+  Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
 - Nefrología (0.2.0, `src/features/nephro/`): la profesional registra la etapa IRIS (tabla `renalStages`); la app no la calcula
   porque los rangos IRIS cambian (revisión 2026 sin confirmar). Si ella pide cálculo automático, que confirme los rangos vigentes.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.

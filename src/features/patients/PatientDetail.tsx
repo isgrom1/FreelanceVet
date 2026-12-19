@@ -38,6 +38,7 @@ import { latestWeight, patientAlerts, patientTimeline, speciesName, tutorsOf, we
 import { pdf } from '@/pdf';
 import { LabTrends } from '@/features/exams/LabTrends';
 import { IrisBadge, RenalStageSection, renalStagesOf } from '@/features/nephro/RenalStage';
+import { ImagingSection } from '@/features/imaging/ImagingSection';
 import { hasSpecialty, profileOf } from '@/features/profile/profile';
 
 const TABS = [
@@ -199,6 +200,7 @@ function QuickAction({ to, onClick, icon, label, primary }: { to?: string; onCli
 
 function SummaryTab({ patientId, settings }: { patientId: string; settings: ReturnType<typeof useSettings> }) {
   const nephro = hasSpecialty(profileOf(settings), 'nephrology');
+  const imaging = hasSpecialty(profileOf(settings), 'imaging');
   const tables = useTables();
   const p = tables.patients.get(patientId)!;
   const species = tables.species.get(p.speciesId);
@@ -252,6 +254,7 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
         </Section>
       )}
       {nephro && <RenalStageSection patientId={patientId} />}
+      {imaging && <ImagingSection patientId={patientId} />}
       <Section title="Problemas activos y crónicos">
         {problems.length === 0 ? (
           <p className="px-1 text-sm text-ink-500">Sin diagnósticos activos registrados.</p>

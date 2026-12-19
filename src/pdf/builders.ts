@@ -627,3 +627,80 @@ export async function patientHistoryPdf(patientId: string): Promise<Blob> {
   }
   return w.finish();
 }
+
+/** Informe de un estudio de imagen, con sus medidas, la comparación con el estudio anterior y las imágenes. */
+export async function imagingStudyPdf(id: string): Promise<Blob> {
+  const { MODALITIES, studyTitle, measureSlots } = await import('@/features/imaging/templates');
+  const { previousStudy, studyAttachments } = await import('@/features/imaging/imaging');
+  const st = getRecord('imagingStudies', id);
+  if (!st) throw new UserError('Estudio no encontrado.');
+  const t = useDataStore.getState().tables;
+  const patient = getRecord('patients', st.patientId);
+  if (!patient) throw new UserError('Paciente no encontrado.');
+  const tutor = primaryTutor(t, patient);
+  const clinic = st.clinicId ? t.clinics.get(st.clinicId) : undefined;
+  const { profile, logo, signature } = await profileAssets();
+  const w = await PdfWriter.create({
+    paper: profile?.paperSize ?? 'letter',
+    title: `Informe de ${studyTitle(st).toLowerCase()}`,
+    docTitle: studyTitle(st),
+    docSubtitle: `Estudio del ${formatDate(st.date)}${st.status === 'final' && st.finalizedAt ? ` · Informado el ${formatDate(localDateOf(st.finalizedAt))}` : ''}`,
+    profile,
+    logo,
+    watermark: st.status === 'draft' ? 'BORRADOR' : undefined,
+    footerNote: footer(profile, 'Informe confidencial: contiene datos personales y clínicos.'),
+  });
+  w.heading('Identificación');
+  w.keyValues([
+    ...patientRows(patient, tutor),
+    ['Derivado por', [clinic?.name, st.referringVet].filter(Boolean).join(' · ') || undefined],
+    ['Estudio', st.modality === 'other' ? undefined : MODALITIES[st.modality].label],
+    ['Contención / sedación', st.restraint],
+  ]);
+  if (st.reason?.trim()) {
+    w.heading('Motivo del estudio');
+    w.text(st.reason);
+  }
+  const findings = st.sections.filter((x) => x.findings?.trim());
+  if (findings.length) {
+    w.heading('Hallazgos');
+    w.keyValues(findings.map((x) => [x.title, x.findings]), 150);
+  }
+  if (st.measurements.length) {
+    const prev = previousStudy(t, st);
+    const prevVal = (key: string) => prev?.measurements.find((x) => x.key === key);
+    const withPrev = !!prev && st.measurements.some((x) => prevVal(x.key));
+    w.heading('Medidas');
+    const slots = measureSlots(st).filter((d) => st.measurements.some((x) => x.key === d.key));
+    const rows = slots.map((d) => {
+      const v = st.measurements.find((x) => x.key === d.key)!;
+      const p = prevVal(d.key);
+      const val = (n: number) => `${formatDecimal(n, 2)}${d.unit ? ` ${d.unit}` : ''}`;
+      return withPrev ? [d.label, val(v.value), p ? val(p.value) : '—'] : [d.label, val(v.value)];
+    });
+    w.dataTable(withPrev ? ['Medida', 'Valor', `Anterior (${formatDate(prev!.date)})`] : ['Medida', 'Valor'], rows);
+  }
+  if (st.conclusion?.trim()) {
+    w.heading('Conclusión');
+    w.text(st.conclusion);
+  }
+  if (st.recommendations?.trim()) {
+    w.heading('Recomendaciones');
+    w.text(st.recommendations);
+  }
+  for (const a of st.addenda ?? []) {
+    w.heading(`Adenda del ${formatDateTime(a.at)}`);
+    w.text(a.text);
+  }
+  const imgs: Array<{ bytes: Uint8Array; caption?: string }> = [];
+  for (const att of studyAttachments(t, st.id)) {
+    const bytes = await imageBytes(att);
+    if (bytes) imgs.push({ bytes, caption: att.caption });
+  }
+  if (imgs.length) {
+    w.heading('Imágenes');
+    await w.images(imgs);
+  }
+  await w.signature({ image: signature, name: profile?.fullName, lines: professionalLines(profile), caption: signature ? SIGNATURE_CAPTION : undefined });
+  return w.finish();
+}

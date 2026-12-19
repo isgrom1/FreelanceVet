@@ -9,5 +9,6 @@ export const pdf = {
   document: async (id: string) => (await load()).documentPdf(id),
   budget: async (id: string) => (await load()).budgetPdf(id),
   receipt: async (chargeId: string) => (await load()).receiptPdf(chargeId),
+  imagingStudy: async (id: string) => (await load()).imagingStudyPdf(id),
   patientHistory: async (patientId: string) => (await load()).patientHistoryPdf(patientId),
 };

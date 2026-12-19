@@ -2,11 +2,12 @@ import { useSettings } from '@/data/hooks';
 import type { Settings, WorkProfile } from '@/data/schema';
 import { APP_ID } from '@/lib/identity';
 
-export type Specialty = 'nephrology' | 'anesthesia' | 'dermatology' | 'cardiology';
+export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology';
 
-/** Especialidades que se pueden elegir. Solo nefrología trae herramientas propias por ahora (etapa IRIS). */
+/** Especialidades que se pueden elegir. Nefrología (etapa IRIS) e Imagenología (estudios e informes) traen herramientas propias. */
 export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
   { id: 'nephrology', label: 'Nefrología', tools: 'Agrega el registro de la etapa IRIS.' },
+  { id: 'imaging', label: 'Imagenología', tools: 'Agrega estudios de imagen con informe por plantilla, medidas, imágenes, comparación y PDF.' },
   { id: 'anesthesia', label: 'Anestesia' },
   { id: 'dermatology', label: 'Dermatología' },
   { id: 'cardiology', label: 'Cardiología' },

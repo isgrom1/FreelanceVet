@@ -63,6 +63,7 @@ export interface SaveAttachmentInput {
   consultationId?: string;
   examId?: string;
   documentId?: string;
+  studyId?: string;
   caption?: string;
   takenAt?: string;
 }
@@ -102,6 +103,7 @@ export async function saveAttachment(input: SaveAttachmentInput, opts?: { maxDim
       consultationId: input.consultationId,
       examId: input.examId,
       documentId: input.documentId,
+      studyId: input.studyId,
       fileName: isImage ? name.replace(/\.(heic|heif|png|webp|gif|jpeg)$/i, '.jpg') : name,
       mimeType: isImage ? 'image/jpeg' : file.type,
       size: main.size,
