@@ -125,7 +125,8 @@ function buscarNuevos_(desdeMs, yo) {
       if (deMin.indexOf(yoMin) >= 0) continue;
       if (excluir.some((x) => deMin.indexOf(x) >= 0)) break;
       if (m.getHeader('List-Unsubscribe')) break; // boletines y envíos masivos
-      const a = analizarCorreo_(m.getSubject() || '', m.getPlainBody() || '', m.getDate());
+      const automatico = /(no-?reply|noreply|notificaci|notification|mailer|newsletter|info@)/i.test(de);
+      const a = analizarCorreo_(m.getSubject() || '', m.getPlainBody() || '', m.getDate(), automatico);
       if (a) {
         resultado.push({
           hilo: h.getId(),
@@ -151,14 +152,17 @@ function buscarNuevos_(desdeMs, yo) {
 const GRUPOS = [
   { tipo: 'Plazo', conFecha: false, re: /\b(plazos?|vence|vencen|vencimiento|fecha l[ií]mite|a m[aá]s tardar|impostergable)/i },
   { tipo: 'Plazo', conFecha: true, re: /\b(antes del?|hasta el)\b/i },
-  { tipo: 'Agenda', conFecha: true, re: /\b(reuni[oó]n|cita|agend|horas? (?:agendada|reservada|para)|turno|control|cirug[ií]a|procedimiento|capacitaci[oó]n|charla|congreso|curso|webinar|visita)/i },
-  { tipo: 'Pago', conFecha: false, re: /\b(pagos?|pagar|boletas?|facturas?|transferencia|honorarios|cobros?|liquidaci[oó]n|rendici[oó]n)\b/i },
+  { tipo: 'Agenda', conFecha: true, re: /\b(reuni[oó]n|cita|agend|atend|atenci[oó]n|horas?\b|horitas|turno|control|cirug[ií]a|procedimiento|capacitaci[oó]n|charla|congreso|curso|webinar|visita)/i },
+  { tipo: 'Pago', conFecha: false, re: /\b(boletas? de honorarios|honorarios|liquidaci[oó]n|rendici[oó]n)\b/i },
+  { tipo: 'Pago', conFecha: true, re: /\b(pagos?|pagar|boletas?|facturas?|transferencia|cobros?)\b/i },
   { tipo: 'Pedido', conFecha: false, re: /(¿\s*(?:podr[ií]as|puedes|podemos|me confirmas|confirmas|me avisas|te parece)|\bnecesito\b|\bnecesitamos\b|\bconfirmar\b|\bfavor (?:de )?(?:enviar|responder|revisar|confirmar)|\bquedo atent[ao]|\besperamos (?:tu|su) respuesta|\bme avisas\b)/i },
 ];
 const ORDEN_TIPOS = ['Plazo', 'Agenda', 'Pago', 'Pedido'];
-const RUIDO = /(no (?:respond|contest)as? (?:a )?este correo|correo (?:generado|enviado) autom[aá]ticamente|darte de baja|unsubscribe)/i;
+const RUIDO = /(no (?:respond|contest)as? (?:a )?este correo|correo (?:generado|enviado) autom[aá]ticamente|darte de baja|unsubscribe|m[eé]todo de pago|tu recibo|tu viaje|tu pedido)/i;
+/** Pregunta escrita por una persona (no por un sistema): suele ser algo que responder. */
+const PREGUNTA = /¿[^?]{8,}\?/;
 
-function analizarCorreo_(asunto, cuerpo, recibido) {
+function analizarCorreo_(asunto, cuerpo, recibido, automatico) {
   const texto = asunto + '.\n' + limpiarCuerpo_(cuerpo);
   const oraciones = texto.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 3);
   const hoy = inicioDelDia_(new Date()).getTime();
@@ -168,7 +172,8 @@ function analizarCorreo_(asunto, cuerpo, recibido) {
   oraciones.forEach((o) => {
     if (RUIDO.test(o)) return;
     const fechas = encontrarFechas_(o, recibido).map((d) => d.getTime()).filter((t) => t >= hoy);
-    const grupo = GRUPOS.find((g) => g.re.test(o) && (!g.conFecha || fechas.length));
+    let grupo = GRUPOS.find((g) => g.re.test(o) && (!g.conFecha || fechas.length));
+    if (!grupo && !automatico && PREGUNTA.test(o)) grupo = { tipo: 'Pedido' };
     if (!grupo) return;
     if (!tipo || ORDEN_TIPOS.indexOf(grupo.tipo) < ORDEN_TIPOS.indexOf(tipo)) tipo = grupo.tipo;
     if (fechas.length) {
@@ -180,14 +185,26 @@ function analizarCorreo_(asunto, cuerpo, recibido) {
   return tipo ? { tipo: tipo, fecha: fecha, fragmentos: fragmentos } : null;
 }
 
-/** Quita lo citado de correos anteriores («El … escribió:», líneas con «>») y acorta. */
+/**
+ * Quita lo citado de correos anteriores («El … escribió:», líneas con «>») y acorta.
+ * En los reenviados (Fwd) se conserva el correo reenviado, que es lo importante, sin su encabezado.
+ */
 function limpiarCuerpo_(cuerpo) {
   const lineas = cuerpo.split(/\r?\n/);
   const salida = [];
+  let enEncabezado = false;
   for (let i = 0; i < lineas.length; i++) {
     const l = lineas[i];
     if (/^\s*>/.test(l)) continue;
-    if (/^\s*(El .{5,120} escribi[oó]:|On .{5,120} wrote:|-{2,}\s*(Mensaje|Forwarded|Original))/i.test(l)) break;
+    if (/^\s*-{2,}.*(reenviado|forwarded)/i.test(l)) {
+      enEncabezado = true;
+      continue;
+    }
+    if (enEncabezado) {
+      if (/^\s*(de|from|date|fecha|subject|asunto|to|para|cc):/i.test(l)) continue;
+      enEncabezado = false;
+    }
+    if (/^\s*(El .{5,160} escribi[oó]:|On .{5,160} wrote:|-{2,}\s*(Mensaje original|Original Message))/i.test(l)) break;
     salida.push(l);
   }
   return salida.join('\n').slice(0, 5000);
