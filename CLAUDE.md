@@ -55,8 +55,10 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 
 - Etapa 2 (Isaac la autorizó el 19-12-2026): sincronización cifrada con Google Drive (`src/features/sync/`). Código listo y probado
   (`sync.test.ts`, `e2e/drive-sync.spec.ts` con Google simulado); activada en 0.4.0 con el ID de cliente OAuth del proyecto de Google Cloud «FreelanceVet» de Isaac
-  (`GOOGLE_CLIENT_ID` en `src/features/sync/config.ts`). Google está en modo de prueba: solo entran los correos agregados como
-  usuarios de prueba y la autorización vence cada 7 días; pasar a producción requiere una página pública de privacidad. Nunca guardar el secreto del cliente.
+  (`GOOGLE_CLIENT_ID` en `src/features/sync/config.ts`). Google está en producción desde el 19-12-2026
+  (permiso no sensible `drive.file`, sin verificación; puede mostrarse el aviso "Google no verificó esta app"). Página pública de
+  privacidad: `public/privacidad.html` (excluida del fallback del service worker); si cambia lo que la app envía o pide, actualizarla.
+  No subir logo en "Información de la marca" (obliga a verificar). Nunca guardar el secreto del cliente.
   Funcionamiento: permiso `drive.file` por redirección (flujo implícito, permiso de 1 hora en `sessionStorage`; la URI de
   redirección registrada en Google Cloud es `https://isgrom1.github.io/FreelanceVet/`); archivo `freelancevet-sincronizacion.bin`
   (gzip con la cabecera de la bóveda y los registros sellados, como un respaldo) en la carpeta «FreelanceVet (datos cifrados)»;
