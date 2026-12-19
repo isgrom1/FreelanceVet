@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execSync } from 'node:child_process';
-import { createAccount, dialog, expectToast, menu, tab, unlock } from './support';
+import { createAccount, dialog, expectToast, menu, tab, unlock, E2E_APP_ID } from './support';
 
 /**
  * Actualización real de la app instalada: se compila una versión nueva mientras la app está abierta y se comprueba
@@ -67,9 +67,9 @@ test('la app instalada se actualiza sola sin perder datos', async ({ page }, tes
   await test.step('después de actualizar se muestran las novedades una sola vez', async () => {
     // Simula que el teléfono tenía una versión anterior a la primera publicada.
     await page.evaluate(
-      () =>
+      (dbName) =>
         new Promise<void>((resolve, reject) => {
-          const r = indexedDB.open('freelancevet');
+          const r = indexedDB.open(dbName);
           r.onerror = () => reject(r.error);
           r.onsuccess = () => {
             const tx = r.result.transaction('meta', 'readwrite');
@@ -80,12 +80,13 @@ test('la app instalada se actualiza sola sin perder datos', async ({ page }, tes
             };
           };
         }),
+      E2E_APP_ID,
     );
     await page.reload();
     await unlock(page);
     const news = dialog(page, /se actualizó/);
     await expect(news).toBeVisible();
-    await expect(news).toContainText('Ruta del día');
+    await expect(news).toContainText('Mi forma de trabajar');
     await news.getByRole('button', { name: 'Entendido' }).click();
     await page.reload();
     await unlock(page);
