@@ -7,12 +7,12 @@ import { SYNC_FORMAT } from '@/features/sync/engine';
 import { aadFor } from '@/data/repo';
 
 describe('identidad de la instalación', () => {
-  it('FreelanceVet conserva sus identificadores (datos y respaldos existentes siguen legibles)', () => {
-    expect(APP_ID).toBe('freelancevet');
-    expect(DB_NAME).toBe('freelancevet');
-    expect(BACKUP_FORMAT).toBe('freelancevet-backup');
-    expect(SYNC_FORMAT).toBe('freelancevet-sync');
-    expect(aadFor('patients', 'p1')).toBe('freelancevet:patients:p1');
+  it('cada instalación conserva sus identificadores (datos y respaldos existentes siguen legibles)', () => {
+    expect(['freelancevet', 'vetcasa']).toContain(APP_ID);
+    expect(DB_NAME).toBe(APP_ID);
+    expect(BACKUP_FORMAT).toBe(`${APP_ID}-backup`);
+    expect(SYNC_FORMAT).toBe(`${APP_ID}-sync`);
+    expect(aadFor('patients', 'p1')).toBe(`${APP_ID}:patients:p1`);
   });
 });
 

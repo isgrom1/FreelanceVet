@@ -1,3 +1,4 @@
+import { SERVICES } from '@/lib/identity';
 /**
  * Sincronización cifrada con Google Drive (etapa 2, autorizada por Isaac el 19-12-2026).
  *
@@ -15,7 +16,7 @@ export const GOOGLE_CLIENT_ID: string =
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 export function syncAvailable(): boolean {
-  return GOOGLE_CLIENT_ID.length > 0;
+  return SERVICES.drive && GOOGLE_CLIENT_ID.length > 0;
 }
 
 /** Dirección a la que Google devuelve a la app después de autorizar (debe estar registrada en Google Cloud). */

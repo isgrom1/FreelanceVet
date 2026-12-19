@@ -44,7 +44,7 @@ test('clínicas, pacientes por clínica, ruta del día y cobro del mes', async (
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
   await page.route(/openstreetmap\.org/, (r) => r.abort());
-  await createAccount(page);
+  await createAccount(page, undefined, 'clinicas');
 
   await test.step('Casa como punto de partida', async () => {
     await menu(page, /Punto de partida y rutas/);

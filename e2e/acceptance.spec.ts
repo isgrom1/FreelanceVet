@@ -17,6 +17,8 @@ import {
   tab,
   todaySantiago,
   unlock,
+  expectNotInPlain,
+  E2E_APP_ID,
 } from './support';
 
 /**
@@ -31,6 +33,7 @@ const PHONE = '9 8765 4321';
 const MED = 'Antiinflamatorio de prueba';
 
 test('flujo completo de la veterinaria', async ({ page, context, browser }, testInfo) => {
+  test.skip(E2E_APP_ID !== 'freelancevet', 'Textos de FreelanceVet; DaniVet tiene su propio flujo (domicilio.spec.ts)');
   const pageErrors: string[] = [];
   const watch = (p: Page) => p.on('pageerror', (e) => pageErrors.push(e.message));
   watch(page);
@@ -380,7 +383,7 @@ test('flujo completo de la veterinaria', async ({ page, context, browser }, test
     await sheet.getByRole('button', { name: 'Cerrar' }).click();
     const files = unzipSync(backup.bytes);
     const records = strFromU8(files['records.json']);
-    for (const s of ['Toby', 'Mora', TUTOR, 'Otitis', MED, 'Apoquindo']) expect(records).not.toContain(s);
+    for (const s of ['Toby', 'Mora', TUTOR, 'Otitis', MED, 'Apoquindo']) expectNotInPlain(records, s);
 
     // Verificar sin restaurar: contraseña equivocada y correcta.
     await p.getByRole('button', { name: 'Verificar un respaldo' }).click();
@@ -435,7 +438,7 @@ test('flujo completo de la veterinaria', async ({ page, context, browser }, test
     const p = page2!;
     const raw = await rawIndexedDb(p);
     expect(raw.length).toBeGreaterThan(1000);
-    for (const s of ['Toby', 'Mora', TUTOR, 'Otitis', MED, 'Apoquindo', VET_NAME, '98765']) expect(raw).not.toContain(s);
+    for (const s of ['Toby', 'Mora', TUTOR, 'Otitis', MED, 'Apoquindo', VET_NAME, '98765']) expectNotInPlain(raw, s);
 
     await tab(p, 'Más');
     await p.getByRole('button', { name: 'Bloquear ahora' }).click();

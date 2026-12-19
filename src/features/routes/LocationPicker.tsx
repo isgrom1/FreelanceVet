@@ -5,6 +5,7 @@ import { Field, TextInput } from '@/components/form';
 import { toast } from '@/components/overlay';
 import { geocodeAddress, hasCoords, parseCoordinates, type GeocodeHit, type LatLng } from '@/lib/geo';
 import { LazyMap } from './LazyMap';
+import { SERVICES } from '@/lib/identity';
 
 /**
  * Elegir la ubicación de una clínica o del domicilio: buscando la dirección en OpenStreetMap,
@@ -61,9 +62,11 @@ export function LocationPicker({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="soft" size="sm" onClick={search} loading={busy} icon={<Search className="size-4" />}>
-          Buscar la dirección en el mapa
-        </Button>
+        {SERVICES.maps && (
+          <Button variant="soft" size="sm" onClick={search} loading={busy} icon={<Search className="size-4" />}>
+            Buscar la dirección en el mapa
+          </Button>
+        )}
         {hasCoords(value) && (
           <Button variant="ghost" size="sm" onClick={() => onChange(undefined)} icon={<X className="size-4" />}>
             Quitar ubicación

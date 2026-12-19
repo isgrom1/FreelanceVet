@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/Logo';
 import { DEFAULT_APP_NAME } from '@/lib/platform';
+import { HOME_FIRST } from '@/lib/identity';
 
 export function AuthLayout({ children, title, subtitle }: { children: ReactNode; title?: string; subtitle?: ReactNode }) {
   return (
@@ -10,7 +11,7 @@ export function AuthLayout({ children, title, subtitle }: { children: ReactNode;
           <Logo size={48} />
           <div>
             <p className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-ink-900">{DEFAULT_APP_NAME}</p>
-            <p className="text-sm text-ink-500">Atención veterinaria a domicilio y en clínicas</p>
+            <p className="text-sm text-ink-500">{HOME_FIRST ? 'Atención veterinaria a domicilio' : 'Atención veterinaria a domicilio y en clínicas'}</p>
           </div>
         </div>
         {title && <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-tight text-ink-900">{title}</h1>}

@@ -8,9 +8,9 @@ import { createAccount, expectToast, menu, tab } from './support';
 test('forma de trabajar: domicilio, clínicas o ambas', async ({ page }, testInfo) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
-  await createAccount(page, testInfo);
+  await createAccount(page, testInfo, 'clinicas');
 
-  // Por defecto (FreelanceVet): en clínicas, con nefrología.
+  // Partimos en clínicas, con nefrología.
   const nav = page.getByRole('navigation', { name: 'Navegación principal' });
   await expect(nav.getByRole('link', { name: 'Clínicas' })).toBeVisible();
 

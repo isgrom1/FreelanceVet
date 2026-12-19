@@ -19,8 +19,10 @@ import { AlertsPanel } from '@/features/patients/AlertsPanel';
 import { startConsultation } from './actions';
 import { ratesOf } from '@/features/clinics/rates';
 import { formatCLP } from '@/lib/numbers';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 export function NewConsultation() {
+  const w = apptWords(useWorkProfile());
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const tables = useTables();
@@ -157,7 +159,7 @@ export function NewConsultation() {
               <label className="flex min-h-11 items-center gap-3">
                 <input type="checkbox" className="size-5 accent-brand-700" checked={linkAppt} onChange={(e) => setLinkAppt(e.target.checked)} />
                 <span>
-                  Vincular con la cita de hoy a las <strong>{formatTime(apptToday.start)}</strong>
+                  Vincular con la {w.one} de hoy a las <strong>{formatTime(apptToday.start)}</strong>
                 </span>
               </label>
             </Card>
@@ -192,9 +194,9 @@ export function NewConsultation() {
             Paciente nuevo
           </LinkButton>
         </div>
-        <Section title="Citas de hoy">
+        <Section title={`${w.Many} de hoy`}>
           {todays.length === 0 ? (
-            <p className="px-1 text-sm text-ink-500">No hay citas pendientes hoy. Puedes iniciar una atención sin cita buscando al paciente.</p>
+            <p className="px-1 text-sm text-ink-500">No hay {w.many} pendientes hoy. Puedes iniciar una atención sin cita buscando al paciente.</p>
           ) : (
             <List>
               {todays.map((a) => (

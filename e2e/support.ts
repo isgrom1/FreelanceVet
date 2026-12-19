@@ -4,6 +4,15 @@ import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { extractPdfText } from '../src/test/pdfText';
 
+/** Identidad de la compilación probada: "freelancevet" (por defecto) o "vetcasa" (DaniVet). */
+export const E2E_APP_ID = process.env.E2E_APP_ID ?? 'freelancevet';
+
+/**
+ * Forma de trabajar elegida al crear la cuenta: la que trae la instalación, o una explícita
+ * (clínicas con nefrología, como FreelanceVet; medicina general a domicilio, como DaniVet).
+ */
+export type Work = 'instalacion' | 'clinicas' | 'domicilio';
+
 export const PASS = 'gato verde salta tres veces';
 export const VET_NAME = 'Daniela Prueba Soto';
 
@@ -88,7 +97,7 @@ export async function expectToast(page: Page, text: string | RegExp) {
 }
 
 /** Crea la cuenta desde la pantalla de bienvenida y devuelve la clave de recuperación mostrada. */
-export async function createAccount(page: Page, testInfo?: TestInfo): Promise<string> {
+export async function createAccount(page: Page, testInfo?: TestInfo, work: Work = 'instalacion'): Promise<string> {
   await page.goto('./');
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
   await page.getByLabel('Nombre completo').fill(VET_NAME);
@@ -102,8 +111,15 @@ export async function createAccount(page: Page, testInfo?: TestInfo): Promise<st
   if (testInfo) await shot(page, testInfo, '02-clave-recuperacion');
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  // Perfil de trabajo: se deja el que trae la instalación (en clínicas, con nefrología).
   await expect(page.getByRole('heading', { name: 'Tu forma de trabajar' })).toBeVisible();
+  if (work === 'clinicas') {
+    await page.getByRole('radio', { name: /Especialidad/ }).click();
+    await page.getByRole('checkbox', { name: /Nefrología/ }).check();
+    await page.getByRole('radio', { name: /En clínicas/ }).click();
+  } else if (work === 'domicilio') {
+    await page.getByRole('radio', { name: /Medicina general/ }).click();
+    await page.getByRole('radio', { name: /A domicilio/ }).click();
+  }
   if (testInfo) await shot(page, testInfo, '03-forma-de-trabajar');
   await page.getByRole('button', { name: 'Guardar y seguir' }).click();
   await page.getByRole('button', { name: 'Ahora no' }).click();
@@ -119,10 +135,21 @@ export async function unlock(page: Page, pass = PASS) {
 }
 
 /** Lee todo lo que la app guardó en IndexedDB, tal como quedaría en el disco del teléfono. */
+/**
+ * El texto no aparece en claro. Se busca como palabra suelta: dentro del texto cifrado (base64, letras al azar)
+ * un nombre corto como «Mora» puede aparecer por casualidad. Solo se aplica a palabras cortas sin números.
+ */
+export function expectNotInPlain(haystack: string, text: string) {
+  // Textos largos o con números (teléfonos) se buscan tal cual: ahí la casualidad es improbable y el número puede ir pegado a otros.
+  if (!/^[A-Za-z]{1,6}$/.test(text)) return expect(haystack).not.toContain(text);
+  const esc = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  expect(haystack).not.toMatch(new RegExp(`(^|[^A-Za-z0-9+/])${esc}($|[^A-Za-z0-9+/=])`));
+}
+
 export async function rawIndexedDb(page: Page): Promise<string> {
-  return page.evaluate(async () => {
+  return page.evaluate(async (dbName) => {
     const db: IDBDatabase = await new Promise((res, rej) => {
-      const r = indexedDB.open('freelancevet');
+      const r = indexedDB.open(dbName);
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
@@ -141,5 +168,5 @@ export async function rawIndexedDb(page: Page): Promise<string> {
       if (ArrayBuffer.isView(v)) return dec.decode(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
       return v;
     });
-  });
+  }, E2E_APP_ID);
 }

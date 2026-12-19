@@ -35,6 +35,16 @@ jobs:
         run: npm run test:e2e
         env:
           E2E_UPDATE: '1'
+      # El mismo código se publica también como DaniVet (identidad "vetcasa"); se prueba aquí para no romperla.
+      - name: DaniVet desde este código (pruebas unitarias y flujo a domicilio)
+        env:
+          VITE_APP_ID: vetcasa
+          VITE_APP_NAME: DApp
+          E2E_APP_ID: vetcasa
+        run: |
+          npx vitest run
+          npm run build
+          npx playwright test e2e/domicilio.spec.ts e2e/work-profile.spec.ts --project=iphone-15 --trace off
       - name: Guardar resultados y capturas
         if: always()
         # Si se agota la cuota de almacenamiento de la cuenta, no debe bloquear la publicación.

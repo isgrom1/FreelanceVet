@@ -1,8 +1,9 @@
 import type { NewEntity } from './schema';
+import { HOME_FIRST } from '@/lib/identity';
 
 export const DASHBOARD_SECTIONS = [
   { key: 'route', label: 'Ruta de hoy (clínicas)' },
-  { key: 'today', label: 'Citas de hoy' },
+  { key: 'today', label: HOME_FIRST ? 'Visitas de hoy' : 'Citas de hoy' },
   { key: 'clinics', label: 'Pacientes por clínica' },
   { key: 'drafts', label: 'Consultas por completar' },
   { key: 'tasks', label: 'Tareas de seguimiento' },
@@ -10,7 +11,7 @@ export const DASHBOARD_SECTIONS = [
   { key: 'controls', label: 'Controles y tratamientos próximos' },
   { key: 'preventive', label: 'Vacunas y desparasitaciones' },
   { key: 'payments', label: 'Pagos pendientes' },
-  { key: 'upcoming', label: 'Próximas citas' },
+  { key: 'upcoming', label: HOME_FIRST ? 'Próximas visitas' : 'Próximas citas' },
   { key: 'recent', label: 'Pacientes recientes' },
   { key: 'inventory', label: 'Inventario (stock y vencimientos)' },
 ] as const;
@@ -21,7 +22,7 @@ export function defaultSettings(): NewEntity<'settings'> {
   const s: NewEntity<'settings'> = {
     id: 'settings',
     dashboard: { order: DASHBOARD_SECTIONS.map((s) => s.key), hidden: [] },
-    agenda: { defaultDurationMin: 30, defaultTravelMin: 20, dayStart: '08:00', dayEnd: '20:00', weekStartsOn: 1 },
+    agenda: { defaultDurationMin: HOME_FIRST ? 60 : 30, defaultTravelMin: 20, dayStart: '08:00', dayEnd: '20:00', weekStartsOn: 1 },
     reminders: { vaccineDaysAhead: 30, dewormingDaysAhead: 15, controlDaysAhead: 7, overdueWindowDays: 180 },
     security: { autoLockMinutes: 15 },
     paymentMethods: [
@@ -122,11 +123,16 @@ export function defaultTemplates(): Array<NewEntity<'templates'>> {
 }
 
 export const SUGGESTED_SERVICES: Array<{ name: string; category: 'fee' | 'travel' | 'supply' | 'medication' | 'other'; durationMin?: number }> = [
-  { name: 'Consulta', category: 'fee', durationMin: 30 },
-  { name: 'Consulta de especialidad', category: 'fee', durationMin: 45 },
+  ...(HOME_FIRST
+    ? [{ name: 'Consulta a domicilio', category: 'fee' as const, durationMin: 60 }]
+    : [
+        { name: 'Consulta', category: 'fee' as const, durationMin: 30 },
+        { name: 'Consulta de especialidad', category: 'fee' as const, durationMin: 45 },
+      ]),
   { name: 'Control', category: 'fee', durationMin: 30 },
   { name: 'Vacunación (aplicación)', category: 'fee', durationMin: 30 },
   { name: 'Desparasitación (aplicación)', category: 'fee', durationMin: 20 },
   { name: 'Toma de muestras', category: 'fee', durationMin: 30 },
   { name: 'Curación', category: 'fee', durationMin: 30 },
+  ...(HOME_FIRST ? [{ name: 'Recargo por traslado', category: 'travel' as const }] : []),
 ];

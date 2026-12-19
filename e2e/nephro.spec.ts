@@ -5,7 +5,7 @@ import { createAccount, dialog, expectToast, menu } from './support';
 test('etapa IRIS registrada por la profesional', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
-  await createAccount(page);
+  await createAccount(page, undefined, 'clinicas');
 
   await menu(page, 'Tutores');
   await page.getByRole('link', { name: 'Nuevo' }).click();

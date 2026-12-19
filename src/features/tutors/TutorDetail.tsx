@@ -20,8 +20,10 @@ import { useState } from 'react';
 import { patientsOfTutor, patientSubtitle } from '@/features/patients/selectors';
 import { PatientAvatar } from '@/features/attachments/AttachmentViews';
 import { chargeBalance, chargeState, chargeTotal, tutorBalance } from '@/features/finance/calc';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 export function TutorDetail() {
+  const w = apptWords(useWorkProfile());
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const tables = useTables();
@@ -168,7 +170,7 @@ export function TutorDetail() {
 
         <div className="grid grid-cols-2 gap-2">
           <LinkButton to={`/agenda/nueva?tutorId=${tutor.id}`} variant="soft" icon={<CalendarPlus className="size-4" />}>
-            Agendar cita
+            Agendar {w.one}
           </LinkButton>
           <LinkButton to={`/finanzas/cobros/nuevo?tutorId=${tutor.id}`} variant="soft" icon={<Receipt className="size-4" />}>
             Nuevo cobro
@@ -219,9 +221,9 @@ export function TutorDetail() {
           )}
         </Section>
 
-        <Section title="Citas">
+        <Section title={w.Many}>
           {appts.length === 0 ? (
-            <p className="px-1 text-sm text-ink-500">Sin citas registradas.</p>
+            <p className="px-1 text-sm text-ink-500">Sin {w.many} registradas.</p>
           ) : (
             <List>
               {appts.slice(0, 8).map((a) => (

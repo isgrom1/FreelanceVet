@@ -19,7 +19,7 @@ import { isValidEmail } from '@/lib/text';
 import { emptyToUndef } from '@/lib/objects';
 import { useFormDraft } from '@/lib/useFormDraft';
 import { findTutorDuplicates } from './duplicates';
-import { useWorkProfile } from '@/features/profile/profile';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 interface FormState {
   fullName: string;
@@ -72,7 +72,7 @@ export function TutorForm() {
 
   const errors = {
     fullName: f.fullName.trim().length < 2 ? 'Ingresa el nombre completo' : null,
-    phone: !f.phone.trim() ? 'El teléfono es necesario para coordinar las citas' : !isValidPhone(f.phone) ? 'Teléfono no válido (ej.: +56 9 1234 5678)' : null,
+    phone: !f.phone.trim() ? `El teléfono es necesario para coordinar las ${apptWords(work).many}` : !isValidPhone(f.phone) ? 'Teléfono no válido (ej.: +56 9 1234 5678)' : null,
     phoneAlt: f.phoneAlt && !isValidPhone(f.phoneAlt) ? 'Teléfono no válido' : null,
     email: f.email && !isValidEmail(f.email) ? 'Correo no válido' : null,
     rut: f.rut && !isValidRut(f.rut) ? 'RUT no válido (revisa el dígito verificador)' : null,

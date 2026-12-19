@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Field, TextArea, TextInput } from './form';
 import { RM_COMUNAS } from '@/data/places';
+import { useWorkProfile } from '@/features/profile/profile';
 
 export interface AddressValue {
   label?: string;
@@ -23,6 +24,7 @@ export function AddressFields({
   streetError?: string | null;
   extraComunas?: string[];
 }) {
+  const homeVisits = useWorkProfile().homeVisits;
   const listId = useId();
   const comunas = [...new Set([...extraComunas, ...RM_COMUNAS])].sort((a, b) => a.localeCompare(b, 'es'));
   return (
@@ -55,7 +57,7 @@ export function AddressFields({
           <TextInput value={value.city ?? ''} onChange={(e) => onChange({ ...value, city: e.target.value })} autoCapitalize="words" autoComplete="address-level2" />
         </Field>
       </div>
-      <Field label="Referencias" hint="Depto, block, villa…">
+      <Field label={homeVisits ? 'Indicaciones para llegar' : 'Referencias'} hint={homeVisits ? 'Portón, timbre, estacionamiento, perros sueltos, código de acceso…' : 'Depto, block, villa…'}>
         <TextArea value={value.directions ?? ''} onChange={(e) => onChange({ ...value, directions: e.target.value })} minRows={2} />
       </Field>
     </div>

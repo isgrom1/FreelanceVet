@@ -83,4 +83,11 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
 - Perfil de trabajo (`settings.profile`, `src/features/profile/`): medicina general o especialidad, y a domicilio / en clínicas / ambas.
   Sin perfil guardado se usa el de la instalación (FreelanceVet: clínicas + nefrología), así nada cambia para cuentas existentes.
   Se pregunta al crear la cuenta y se cambia en Más › Mi forma de trabajar. Solo muestra u oculta herramientas; no borra datos.
-- Etapas A, B y C publicadas en 0.5.0. Pendiente: D (DaniVet desde este código), E (selector de contexto, vista semanal), F (piloto).
+- Etapas A, B y C publicadas en 0.5.0. Etapa D en 2.0.0: este código también se publica como DaniVet.
+  - Compilar como DaniVet: `VITE_APP_ID=vetcasa VITE_APP_NAME=DApp npm run build`. `HOME_FIRST` (identity.ts) da sus textos y valores iniciales.
+  - Servicios externos por instalación (`SERVICES_BY_APP` en `vite.config.ts`): DaniVet no tiene mapa ni Google Drive hasta que Isaac lo autorice.
+  - Novedades: `src/changelog.ts` tiene las de ambas apps; `apps: ['freelancevet'|'vetcasa']` indica dónde se muestra cada entrada.
+    Las dos comparten la versión de `package.json` (DaniVet venía de 1.4.0, por eso se saltó a 2.0.0).
+  - Pruebas: `e2e/domicilio.spec.ts` es el flujo de DaniVet y corre con `E2E_APP_ID=vetcasa`; el flujo de publicación lo prueba en cada push.
+  - El repositorio DaniVet compila este código en la versión fijada en su archivo `freelancevet.lock`.
+- Pendiente: E (selector de contexto, vista semanal), F (piloto).

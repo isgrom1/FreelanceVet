@@ -24,7 +24,7 @@ export const BACKUP_FORMAT = `${APP_ID}-backup`;
 /** Extensión de los respaldos nuevos (según el nombre de la app). */
 export const BACKUP_EXT = APP_SLUG;
 /** Archivos que se ofrecen al elegir un respaldo. El contenido se valida, no la extensión. */
-export const BACKUP_ACCEPT = [...new Set([`.${BACKUP_EXT}`])].join(',') + ',application/octet-stream,application/zip';
+export const BACKUP_ACCEPT = [...new Set([`.${BACKUP_EXT}`, `.${APP_ID}`])].join(',') + ',application/octet-stream,application/zip';
 export const BACKUP_VERSION = 1;
 
 interface Manifest {

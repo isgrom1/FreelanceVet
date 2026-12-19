@@ -24,10 +24,12 @@ import { DictationSheet } from '@/features/voice/DictationSheet';
 import { applyDictation } from '@/features/voice/apply';
 import type { ParsedItem } from '@/features/voice/consultation';
 import { finalizeBlockers, missingImportant, reviewDictatedOnEdit, type MissingItem } from './model';
+import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
 type SaveStatus = { kind: 'saved' | 'saving' | 'dirty' | 'error'; at?: string; error?: string };
 
 export function ConsultationEditor({ consultationId, mode }: { consultationId: string; mode: 'draft' | 'amend' }) {
+  const w = apptWords(useWorkProfile());
   const tables = useTables();
   const navigate = useNavigate();
   const stored = tables.consultations.get(consultationId)!;
@@ -181,7 +183,7 @@ export function ConsultationEditor({ consultationId, mode }: { consultationId: s
       if (appt && appt.status === 'in_progress') {
         const others = appt.consultationIds.filter((id) => id !== c.id).map((id) => tables.consultations.get(id));
         if (others.every((o) => !o || o.status !== 'draft')) {
-          const done = await confirmDialog({ title: 'Cita', message: '¿Marcar la cita como completada?', confirmLabel: 'Sí, completada', cancelLabel: 'Todavía no' });
+          const done = await confirmDialog({ title: w.One, message: `¿Marcar la ${w.one} como completada?`, confirmLabel: 'Sí, completada', cancelLabel: 'Todavía no' });
           if (done) await update('appointments', appt.id, (cur) => ({ ...cur, status: 'completed', statusLog: [...cur.statusLog, { status: 'completed', at: nowISO() }] }));
         }
       }
