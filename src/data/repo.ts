@@ -8,9 +8,10 @@ import { schemas, TABLES, type AuditEntry, type EntityOf, type NewEntity, type T
 import { applyChanges, emptyTables, getRecord, useDataStore } from './store';
 import { getDek, hasDek, setDek } from './vaultKey';
 import { DEFAULT_APP_NAME } from '@/lib/platform';
+import { APP_ID } from '@/lib/identity';
 
 // Prefijo interno del cifrado: no debe cambiar con el nombre de la app (los datos existentes dejarían de descifrarse).
-export const aadFor = (t: string, id: string) => `freelancevet:${t}:${id}`;
+export const aadFor = (t: string, id: string) => `${APP_ID}:${t}:${id}`;
 
 const looseSchemas = Object.fromEntries(TABLES.map((t) => [t, schemas[t].loose()])) as unknown as {
   [K in TableName]: (typeof schemas)[K];
@@ -538,7 +539,7 @@ let channel: BroadcastChannel | null = null;
 function getChannel(): BroadcastChannel | null {
   if (typeof BroadcastChannel === 'undefined') return null;
   if (!channel) {
-    channel = new BroadcastChannel('freelancevet-data');
+    channel = new BroadcastChannel(`${APP_ID}-data`);
     channel.onmessage = (ev: MessageEvent) => void handleRemoteChange(ev.data);
   }
   return channel;

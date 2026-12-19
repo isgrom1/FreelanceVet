@@ -2,6 +2,7 @@ import type { Tables } from '@/data/store';
 import type { Appointment, Settings } from '@/data/schema';
 import { addMinutes, formatTime, localDateOf, localTimeOf } from '@/lib/dates';
 import { addressText } from '@/lib/maps';
+import { APP_ID } from '@/lib/identity';
 
 export function apptEnd(a: Pick<Appointment, 'start' | 'durationMin'>): string {
   return addMinutes(a.start, a.durationMin);
@@ -95,7 +96,7 @@ export function appointmentIcs(t: Tables, s: Settings, a: Appointment, appName: 
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${a.id}@freelancevet.local`,
+    `UID:${a.id}@${APP_ID}.local`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,
     `DTSTART:${icsDate(a.start)}`,
     `DTEND:${icsDate(apptEnd(a))}`,

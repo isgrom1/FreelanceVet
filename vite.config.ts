@@ -12,6 +12,10 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // Para cambiarlo, edita este valor (o define VITE_APP_NAME al compilar) y publica.
 // Los identificadores internos ("freelancevet" en la base de datos, el cifrado y el formato de respaldo) no deben cambiar.
 const APP_NAME = process.env.VITE_APP_NAME || 'FreelanceVet';
+// Identidad interna (base de datos, cifrado, respaldos y sincronización). FreelanceVet: "freelancevet"; DaniVet: "vetcasa".
+// Nunca cambiarla en una instalación publicada: sus datos y respaldos quedarían ilegibles.
+const APP_ID = process.env.VITE_APP_ID || 'freelancevet';
+if (!/^[a-z][a-z0-9]{2,30}$/.test(APP_ID)) throw new Error(`VITE_APP_ID inválido: ${APP_ID}`);
 // Ruta base del sitio. En GitHub Pages (sitio de proyecto) es "/<repositorio>/".
 const BASE_PATH = process.env.BASE_PATH || '/';
 
@@ -50,7 +54,7 @@ function contentSecurityPolicy(): Plugin {
     "form-action 'none'",
   ].join('; ');
   return {
-    name: 'freelancevet-csp',
+    name: `${APP_ID}-csp`,
     apply: 'build',
     transformIndexHtml(html) {
       return html.replace(
@@ -70,6 +74,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
     __APP_NAME__: JSON.stringify(APP_NAME),
+    __APP_ID__: JSON.stringify(APP_ID),
   },
   plugins: [
     react(),

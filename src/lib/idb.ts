@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { APP_ID } from '@/lib/identity';
 
 /**
  * Almacenamiento persistente en IndexedDB.
@@ -35,7 +36,7 @@ interface VetDB extends DBSchema {
 export type VetDatabase = IDBPDatabase<VetDB>;
 
 // Identificador interno (no es el nombre visible de la app): cambiarlo dejaría inaccesibles los datos ya guardados.
-export const DB_NAME = 'freelancevet';
+export const DB_NAME = APP_ID;
 let dbName = DB_NAME;
 let dbPromise: Promise<VetDatabase> | null = null;
 

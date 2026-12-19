@@ -1,3 +1,5 @@
+import { APP_ID } from '@/lib/identity';
+import { DEFAULT_APP_NAME } from '@/lib/platform';
 /**
  * Cliente mínimo de la API de Google Drive (v3) con fetch. Solo usa el permiso drive.file: ve únicamente
  * la carpeta y los archivos que crea la app. Todo lo que sube ya va cifrado en el dispositivo.
@@ -39,8 +41,8 @@ export class DriveError extends Error {
 
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
-const FOLDER_NAME = 'FreelanceVet (datos cifrados)';
-const SYNC_NAME = 'freelancevet-sincronizacion.bin';
+const FOLDER_NAME = `${DEFAULT_APP_NAME} (datos cifrados)`;
+const SYNC_NAME = `${APP_ID}-sincronizacion.bin`;
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const BIN = 'application/octet-stream';
 
@@ -72,12 +74,12 @@ export function createDriveApi(getToken: () => string | null): DriveApi {
 
   async function ensureFolder(): Promise<string> {
     if (folderId) return folderId;
-    const found = await list(`mimeType='${FOLDER_MIME}' and appProperties has { key='freelancevet' and value='folder' } and trashed=false`);
+    const found = await list(`mimeType='${FOLDER_MIME}' and appProperties has { key='${APP_ID}' and value='folder' } and trashed=false`);
     if (found[0]) return (folderId = found[0].id);
     const res = await call(`${API}/files?fields=id`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: FOLDER_NAME, mimeType: FOLDER_MIME, appProperties: { freelancevet: 'folder' } }),
+      body: JSON.stringify({ name: FOLDER_NAME, mimeType: FOLDER_MIME, appProperties: { [APP_ID]: 'folder' } }),
     });
     return (folderId = ((await res.json()) as { id: string }).id);
   }
@@ -96,7 +98,7 @@ export function createDriveApi(getToken: () => string | null): DriveApi {
 
   return {
     async findSyncFile() {
-      const found = await list(`appProperties has { key='freelancevet' and value='sync' } and trashed=false`);
+      const found = await list(`appProperties has { key='${APP_ID}' and value='sync' } and trashed=false`);
       return found[0] ?? null;
     },
     async fileVersion(id) {
@@ -112,7 +114,7 @@ export function createDriveApi(getToken: () => string | null): DriveApi {
     },
     async createSyncFile(data) {
       const parent = await ensureFolder();
-      return multipart({ name: SYNC_NAME, parents: [parent], mimeType: BIN, appProperties: { freelancevet: 'sync' } }, data);
+      return multipart({ name: SYNC_NAME, parents: [parent], mimeType: BIN, appProperties: { [APP_ID]: 'sync' } }, data);
     },
     async updateFile(id, data) {
       const res = await call(`${UPLOAD}/files/${encodeURIComponent(id)}?uploadType=media&fields=id,version`, {
@@ -125,7 +127,7 @@ export function createDriveApi(getToken: () => string | null): DriveApi {
     },
     async uploadBlob(blobId, data) {
       const parent = await ensureFolder();
-      return (await multipart({ name: `adjunto-${blobId}.bin`, parents: [parent], mimeType: BIN, appProperties: { freelancevet: 'blob' } }, data)).id;
+      return (await multipart({ name: `adjunto-${blobId}.bin`, parents: [parent], mimeType: BIN, appProperties: { [APP_ID]: 'blob' } }, data)).id;
     },
     async accountEmail() {
       try {

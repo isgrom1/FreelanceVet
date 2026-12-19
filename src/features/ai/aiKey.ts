@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getDek, hasDek } from '@/data/vaultKey';
 import { openJson, sealJson, type Sealed } from '@/lib/crypto';
 import { deleteMeta, getMeta, setMeta } from '@/lib/idb';
+import { APP_ID } from '@/lib/identity';
 
 /**
  * Clave de la API de Claude que ingresa la profesional para leer informes con IA.
@@ -9,7 +10,7 @@ import { deleteMeta, getMeta, setMeta } from '@/lib/idb';
  * y se borra con "Eliminar todos los datos" o al restaurar un respaldo.
  */
 const META_KEY = 'aiKey';
-const AAD = 'freelancevet:meta:aiKey';
+const AAD = `${APP_ID}:meta:aiKey`;
 
 export interface AiConfig {
   key: string;

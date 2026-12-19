@@ -64,6 +64,20 @@ export const profileSchema = z.object({
 });
 export type Profile = z.infer<typeof profileSchema>;
 
+/**
+ * Forma de trabajar de la profesional: decide qué módulos muestra la app.
+ * Si falta, se usa el perfil por defecto de la instalación (ver src/features/profile/profile.ts).
+ */
+export const workProfileSchema = z.object({
+  /** Atiende a domicilio (dirección del tutor y traslados en la cita). */
+  homeVisits: z.boolean(),
+  /** Atiende en clínicas (clínicas, montos y cobro mensual). */
+  clinics: z.boolean(),
+  /** Módulos de especialidad activos, p. ej. "nephrology" (etapa IRIS). */
+  specialties: z.array(z.string().min(1).max(40)).max(20),
+});
+export type WorkProfile = z.infer<typeof workProfileSchema>;
+
 const namedOption = z.object({ id: ref, name: z.string().min(1).max(120), active: z.boolean() });
 export type NamedOption = z.infer<typeof namedOption>;
 
@@ -88,10 +102,7 @@ export const settingsSchema = z.object({
   kmRateCLP: z.number().int().min(0).optional(),
   calendar: z.object({ includePatientName: z.boolean(), includeAddress: z.boolean() }),
   backup: z.object({ reminderDays: z.number().int().min(1).max(90) }),
-  /**
-   * Rangos de referencia de exámenes que la profesional copió de un informe y pidió recordar,
-   * por especie, laboratorio y analito (clave "especie|laboratorio|analito"). La app no trae rangos propios.
-   */
+  profile: workProfileSchema.optional(),
   /** Punto de partida habitual para planificar el día (domicilio de la profesional). */
   home: z
     .object({ street: z.string().max(300), comuna: short, city: short, lat: z.number().min(-90).max(90).optional(), lng: z.number().min(-180).max(180).optional() })
@@ -100,6 +111,10 @@ export const settingsSchema = z.object({
   routing: z
     .object({ avgSpeedKmh: z.number().min(5).max(120), roadFactor: z.number().min(1).max(3), returnHome: z.boolean() })
     .optional(),
+  /**
+   * Rangos de referencia de exámenes que la profesional copió de un informe y pidió recordar,
+   * por especie, laboratorio y analito (clave "especie|laboratorio|analito"). La app no trae rangos propios.
+   */
   labRanges: z
     .record(z.string().max(300), z.object({ low: z.number().optional(), high: z.number().optional(), unit: z.string().max(40).optional() }))
     .optional(),

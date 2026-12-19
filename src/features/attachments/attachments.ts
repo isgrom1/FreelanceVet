@@ -7,9 +7,10 @@ import { getDek, onLock } from '@/data/vaultKey';
 import { batch, insert, referencesTo } from '@/data/repo';
 import type { Attachment, NewEntity } from '@/data/schema';
 import { getRecord } from '@/data/store';
+import { APP_ID } from '@/lib/identity';
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const blobAad = (id: string) => `freelancevet:blob:${id}`;
+const blobAad = (id: string) => `${APP_ID}:blob:${id}`;
 
 /**
  * Reduce y recodifica una imagen a JPEG. Al redibujarla en un lienzo se eliminan los metadatos EXIF

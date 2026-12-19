@@ -1,14 +1,15 @@
 import { DRIVE_SCOPE, GOOGLE_CLIENT_ID, redirectUri } from './config';
+import { APP_ID } from '@/lib/identity';
 
 /**
  * Autorización con Google sin bibliotecas externas: la app abre la página de Google en la misma ventana y Google
  * la devuelve con un permiso temporal (1 hora) en la dirección (#access_token=…). El permiso queda solo en esta
  * sesión del navegador (sessionStorage) y nunca dentro de los datos, respaldos ni exportaciones.
  */
-const TOKEN_KEY = 'freelancevet-drive-token';
-const STATE_KEY = 'freelancevet-oauth-state';
-const RESULT_KEY = 'freelancevet-drive-result';
-const SILENT_KEY = 'freelancevet-drive-silent-at';
+const TOKEN_KEY = `${APP_ID}-drive-token`;
+const STATE_KEY = `${APP_ID}-oauth-state`;
+const RESULT_KEY = `${APP_ID}-drive-result`;
+const SILENT_KEY = `${APP_ID}-drive-silent-at`;
 
 export type AuthPurpose = 'sync' | 'restore';
 

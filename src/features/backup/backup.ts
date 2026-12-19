@@ -10,6 +10,7 @@ import { allOf, useDataStore } from '@/data/store';
 import { toCSV } from '@/lib/csv';
 import { EXAM_TYPE } from '@/data/labels';
 import { readBlob } from '@/features/attachments/attachments';
+import { APP_ID } from '@/lib/identity';
 
 /**
  * Respaldo cifrado (archivo .<nombre de la app>):
@@ -19,7 +20,7 @@ import { readBlob } from '@/features/attachments/attachments';
  *  - Incluye una suma SHA-256 de records.json para detectar archivos dañados.
  */
 // Identificador interno del formato: no cambia aunque cambie el nombre de la app.
-export const BACKUP_FORMAT = 'freelancevet-backup';
+export const BACKUP_FORMAT = `${APP_ID}-backup`;
 /** Extensión de los respaldos nuevos (según el nombre de la app). */
 export const BACKUP_EXT = APP_SLUG;
 /** Archivos que se ofrecen al elegir un respaldo. El contenido se valida, no la extensión. */
@@ -238,7 +239,7 @@ export async function verifyBackup(parsed: ParsedBackup, secret: { passphrase?: 
   }
   for (const b of parsed.blobs) {
     try {
-      await C.openBytes(dek, `freelancevet:blob:${b.id}`, { iv: b.iv, ct: b.ct });
+      await C.openBytes(dek, `${APP_ID}:blob:${b.id}`, { iv: b.iv, ct: b.ct });
       res.blobs++;
     } catch {
       res.blobsFailed++;

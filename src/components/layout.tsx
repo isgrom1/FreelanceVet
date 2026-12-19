@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Building2, ChevronLeft, House, Menu, PawPrint, Stethoscope, WifiOff } from 'lucide-react';
+import { Building2, CalendarDays, ChevronLeft, House, Menu, PawPrint, Stethoscope, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useOnline } from '@/lib/useOnline';
 import { useUiState } from '@/lib/uiState';
+import { useProfile } from '@/features/profile/profile';
 
 export function PageHeader({
   title,
@@ -74,13 +75,15 @@ export function StickyActions({ children }: { children: ReactNode }) {
   );
 }
 
-const TABS = [
+const CLINICS_TAB = { to: '/clinicas', label: 'Clínicas', icon: Building2 };
+const AGENDA_TAB = { to: '/agenda', label: 'Agenda', icon: CalendarDays };
+const tabsFor = (clinics: boolean) => [
   { to: '/', label: 'Inicio', icon: House, end: true },
-  { to: '/clinicas', label: 'Clínicas', icon: Building2 },
+  clinics ? CLINICS_TAB : AGENDA_TAB,
   { to: '/pacientes', label: 'Pacientes', icon: PawPrint },
   { to: '/consulta', label: 'Consulta', icon: Stethoscope, primary: true, aria: 'Nueva consulta' },
   { to: '/mas', label: 'Más', icon: Menu },
-] as const;
+];
 
 /** Oculta la barra inferior mientras el teclado está abierto (campo de texto enfocado). */
 function useKeyboardOpen(): boolean {
@@ -103,6 +106,7 @@ function useKeyboardOpen(): boolean {
 export function TabBar({ hidden }: { hidden?: boolean }) {
   const keyboard = useKeyboardOpen();
   const sticky = useUiState((s) => s.stickyActions > 0);
+  const profile = useProfile();
   const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   if (hidden || sticky || (keyboard && coarse)) return null;
   return (
@@ -111,7 +115,7 @@ export function TabBar({ hidden }: { hidden?: boolean }) {
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-sand-200 bg-white/95 backdrop-blur-md no-print"
     >
       <ul className="mx-auto grid max-w-3xl grid-cols-5">
-        {TABS.map((t) => (
+        {tabsFor(profile.clinics).map((t) => (
           <li key={t.to}>
             <NavLink
               to={t.to}

@@ -38,6 +38,7 @@ import { latestWeight, patientAlerts, patientTimeline, speciesName, tutorsOf, we
 import { pdf } from '@/pdf';
 import { LabTrends } from '@/features/exams/LabTrends';
 import { IrisBadge, RenalStageSection, renalStagesOf } from '@/features/nephro/RenalStage';
+import { hasSpecialty, profileOf } from '@/features/profile/profile';
 
 const TABS = [
   { key: 'resumen', label: 'Resumen' },
@@ -55,6 +56,7 @@ export function PatientDetail() {
   const tab = (params.get('tab') ?? 'resumen') as (typeof TABS)[number]['key'];
   const tables = useTables();
   const settings = useSettings();
+  const nephro = hasSpecialty(profileOf(settings), 'nephrology');
   const patient = tables.patients.get(id);
   const [weightOpen, setWeightOpen] = useState(false);
 
@@ -94,7 +96,7 @@ export function PatientDetail() {
               <p className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink-900">
                 {patient.name}
                 {patient.status !== 'active' && <Badge tone={patient.status === 'deceased' ? 'danger' : 'neutral'}>{PATIENT_STATUS[patient.status]}</Badge>}
-                <IrisBadge stage={renalStagesOf(tables, patient.id)[0]} />
+                {nephro && <IrisBadge stage={renalStagesOf(tables, patient.id)[0]} />}
                 {patient.demo && <Badge tone="accent">DEMO</Badge>}
               </p>
               <p className="text-sm text-ink-600">
@@ -196,6 +198,7 @@ function QuickAction({ to, onClick, icon, label, primary }: { to?: string; onCli
 }
 
 function SummaryTab({ patientId, settings }: { patientId: string; settings: ReturnType<typeof useSettings> }) {
+  const nephro = hasSpecialty(profileOf(settings), 'nephrology');
   const tables = useTables();
   const p = tables.patients.get(patientId)!;
   const species = tables.species.get(p.speciesId);
@@ -248,7 +251,7 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
           </List>
         </Section>
       )}
-      <RenalStageSection patientId={patientId} />
+      {nephro && <RenalStageSection patientId={patientId} />}
       <Section title="Problemas activos y crónicos">
         {problems.length === 0 ? (
           <p className="px-1 text-sm text-ink-500">Sin diagnósticos activos registrados.</p>

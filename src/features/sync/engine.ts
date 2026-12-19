@@ -11,8 +11,9 @@ import { getDek } from '@/data/vaultKey';
 import { UserError } from '@/data/errors';
 import type { ParsedBackup } from '@/features/backup/backup';
 import type { DriveApi } from './drive';
+import { APP_ID } from '@/lib/identity';
 
-export const SYNC_FORMAT = 'freelancevet-sync';
+export const SYNC_FORMAT = `${APP_ID}-sync`;
 const SYNC_VERSION = 1;
 export const SYNC_CONFIG_KEY = 'syncConfig';
 /** Las eliminaciones se recuerdan un año (suficiente para que todos los dispositivos se enteren). */
@@ -126,7 +127,7 @@ async function buildSyncFile(blobs: Record<string, string>, previous?: SyncFile)
 export function syncFileAsBackup(f: SyncFile): ParsedBackup {
   return {
     manifest: {
-      format: 'freelancevet-backup',
+      format: `${APP_ID}-backup`,
       version: 1,
       appVersion: f.appVersion,
       createdAt: f.updatedAt,

@@ -11,6 +11,7 @@
  */
 
 import { APP_SLUG } from './platform';
+import { APP_ID } from '@/lib/identity';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -18,7 +19,7 @@ const dec = new TextDecoder();
 export const KDF_ITERATIONS = 600_000;
 export const RECOVERY_KDF_ITERATIONS = 100_000;
 export const PIN_KDF_ITERATIONS = 150_000;
-const DEK_AAD = 'freelancevet:dek:v1';
+const DEK_AAD = `${APP_ID}:dek:v1`;
 
 export class WrongSecretError extends Error {
   constructor(message = 'Contraseña o clave incorrecta') {
@@ -281,7 +282,7 @@ export function passphraseStrength(p: string): { score: number; label: string; o
   const classes = [/[a-záéíóúñü]/, /[A-ZÁÉÍÓÚÑÜ]/, /\d/, /[^A-Za-z0-9áéíóúñüÁÉÍÓÚÑÜ]/].filter((r) => r.test(p)).length;
   if (classes >= 2) score++;
   if (classes >= 3 || (p.length >= 18 && /\s/.test(p))) score++;
-  const common = /^(1234|password|contrase|qwerty|freelancevet|111111|abcd)/i.test(p) || p.toLowerCase().startsWith(APP_SLUG);
+  const common = /^(1234|password|contrase|qwerty|freelancevet|vetcasa|111111|abcd)/i.test(p) || p.toLowerCase().startsWith(APP_SLUG) || p.toLowerCase().startsWith(APP_ID);
   if (common) score = Math.min(score, 1);
   const labels = ['Muy débil', 'Débil', 'Aceptable', 'Buena', 'Muy buena'];
   return { score, label: labels[score], ok: p.length >= 10 && score >= 2 };
