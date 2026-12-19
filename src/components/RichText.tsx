@@ -198,11 +198,18 @@ export function RichTextArea({
   const touched = useRef(false);
   const [table, setTable] = useState<{ start: number; end: number; cells: string[][]; editing: boolean } | null>(null);
   const [preview, setPreview] = useState(false);
+  // Cuenta cada vez que la usuaria toca, enfoca o escribe en el cuadro (para no moverle el cursor después).
+  const acted = useRef(0);
   useEffect(() => {
     const el = ref.current;
     const mark = () => (touched.current = true);
+    const act = () => acted.current++;
     el?.addEventListener('focus', mark);
-    return () => el?.removeEventListener('focus', mark);
+    for (const ev of ['focus', 'pointerdown', 'keydown', 'input'] as const) el?.addEventListener(ev, act);
+    return () => {
+      el?.removeEventListener('focus', mark);
+      for (const ev of ['focus', 'pointerdown', 'keydown', 'input'] as const) el?.removeEventListener(ev, act);
+    };
   }, []);
   const selection = (): [number, number] => {
     const el = ref.current;
@@ -211,9 +218,11 @@ export function RichTextArea({
   };
   const apply = (edit: Edit) => {
     onChange(edit.text);
+    const before = acted.current;
     requestAnimationFrame(() => {
       const el = ref.current;
-      if (!el) return;
+      // Si ya volvió al cuadro o siguió escribiendo, no se le mueve el cursor.
+      if (!el || acted.current !== before || el.value !== edit.text) return;
       el.focus({ preventScroll: true });
       el.setSelectionRange(edit.start, edit.end);
     });

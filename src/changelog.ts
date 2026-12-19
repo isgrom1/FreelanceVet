@@ -20,7 +20,10 @@ const ALL_RELEASES: Release[] = [
     apps: ['freelancevet'],
     version: '2.0.0',
     date: '2026-12-19',
-    items: ['Mejoras internas para que la app sirva también a colegas que atienden a domicilio. Tu cuenta y tus datos siguen igual.'],
+    items: [
+      'Mejoras internas para que la app sirva también a colegas que atienden a domicilio. Tu cuenta y tus datos siguen igual.',
+      'Al usar la barra de formato (subtítulo, negrita o viñeta) y seguir escribiendo de inmediato, el cursor ya no vuelve atrás.',
+    ],
   },
   {
     apps: ['vetcasa'],
@@ -31,6 +34,18 @@ const ALL_RELEASES: Release[] = [
       'Si eliges «En clínicas» o «En ambas»: registras tus clínicas y el monto que te paga cada una (puede haber varios), y ves el cobro de cada mes.',
       'Con la especialidad Nefrología puedes registrar la etapa IRIS de cada paciente.',
     ],
+  },
+  {
+    apps: ['vetcasa'],
+    version: '1.4.2',
+    date: '2026-12-18',
+    items: ['Al usar la barra de formato (subtítulo, negrita o viñeta) y seguir escribiendo de inmediato, el cursor ya no vuelve atrás.'],
+  },
+  {
+    apps: ['vetcasa'],
+    version: '1.4.1',
+    date: '2026-12-18',
+    items: ['Al abrir una ventana emergente y empezar a escribir de inmediato, el cursor ya no salta al primer campo.'],
   },
   {
     apps: ['vetcasa'],
