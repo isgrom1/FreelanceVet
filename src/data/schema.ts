@@ -333,6 +333,13 @@ export const weekdayHours = z.object({
 });
 export type WeekdayHours = z.infer<typeof weekdayHours>;
 
+export const clinicRate = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1, { error: 'Ingresa el nombre del monto' }).max(120),
+  amountCLP: z.number().int().min(0),
+});
+export type ClinicRate = z.infer<typeof clinicRate>;
+
 export const clinicSchema = z.object({
   ...base,
   name: z.string().trim().min(1, { error: 'Ingresa el nombre de la clínica' }).max(200),
@@ -348,8 +355,10 @@ export const clinicSchema = z.object({
   hoursNotes: short,
   /** Color para distinguirla en listas y en el mapa. */
   color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
-  /** Monto bruto que la clínica paga por cada atención (boleta de honorarios). */
+  /** Monto bruto que la clínica paga por cada atención (boleta de honorarios). Con varios montos, es el primero. */
   feePerConsultationCLP: z.number().int().min(0).optional(),
+  /** Montos distintos según el tipo de atención (p. ej., consulta, control, anestesia). El primero es el habitual. */
+  rates: z.array(clinicRate).optional(),
   active: z.boolean(),
   notes: text,
 });
@@ -458,6 +467,8 @@ export const consultationSchema = z.object({
   appointmentId: optRef,
   /** Clínica donde se realizó la atención. */
   clinicId: optRef,
+  /** Monto de la clínica que corresponde a esta atención (si la clínica tiene varios). Es dato de cobro, no clínico. */
+  clinicRateId: z.string().optional(),
   kind: consultationKind,
   followUpOfId: optRef,
   professionalName: z.string().max(200),

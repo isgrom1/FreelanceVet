@@ -17,6 +17,8 @@ import { appointmentsOnDay } from '@/features/agenda/selectors';
 import { patientAlerts, primaryTutor } from '@/features/patients/selectors';
 import { AlertsPanel } from '@/features/patients/AlertsPanel';
 import { startConsultation } from './actions';
+import { ratesOf } from '@/features/clinics/rates';
+import { formatCLP } from '@/lib/numbers';
 
 export function NewConsultation() {
   const [params, setParams] = useSearchParams();
@@ -50,6 +52,9 @@ export function NewConsultation() {
     (new Set(todayClinicIds).size === 1 ? todayClinicIds[0] : undefined) ??
     '';
   const [clinicId, setClinicId] = useState(defaultClinic);
+  const clinicRates = clinicId && tables.clinics.get(clinicId) ? ratesOf(tables.clinics.get(clinicId)!) : [];
+  const [rateId, setRateId] = useState('');
+  useEffect(() => setRateId(''), [clinicId]);
   useEffect(() => setClinicId(defaultClinic), [patient?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (mode === 'control' && !controlOf && previous[0]) setControlOf(previous[0].id);
@@ -58,7 +63,7 @@ export function NewConsultation() {
   const start = async (pid: string, opts: { appointmentId?: string; followUpOfId?: string } = {}) => {
     setBusy(true);
     try {
-      const id = await startConsultation({ patientId: pid, clinicId: clinicId || undefined, ...opts });
+      const id = await startConsultation({ patientId: pid, clinicId: clinicId || undefined, clinicRateId: clinicRates.length > 1 ? rateId || clinicRates[0].id : undefined, ...opts });
       navigate(`/consultas/${id}`, { replace: true });
     } catch (e) {
       toast.error(friendlyError(e));
@@ -103,6 +108,17 @@ export function NewConsultation() {
                       ))}
                   </Select>
                 </Field>
+                {clinicRates.length > 1 && (
+                  <Field label="Monto que paga la clínica" className="mt-3">
+                    <Select value={rateId || clinicRates[0].id} onChange={(e) => setRateId(e.target.value)}>
+                      {clinicRates.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name} · {formatCLP(r.amountCLP)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
               </Card>
             </Section>
           )}

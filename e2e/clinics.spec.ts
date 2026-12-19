@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createAccount, expectToast, menu, shot, todaySantiago } from './support';
+import { createAccount, expectToast, menu, shot, tab, todaySantiago } from './support';
 
 /**
  * Clínicas: fichas con ubicación y monto por atención, pacientes por clínica, visitas del día con orden sugerido,
@@ -98,6 +98,26 @@ test('clínicas, pacientes por clínica, ruta del día y cobro del mes', async (
     await expect(page.getByTestId('month-fees')).toContainText('Bruto (0 ×');
     await page.getByRole('radio', { name: /Atenciones \(1\)/ }).click();
     await expect(page.getByRole('link', { name: /Rocco/ })).toBeVisible();
+  });
+
+  await test.step('Varios montos en una misma clínica', async () => {
+    await page.goto('./#/clinicas');
+    await page.getByRole('link', { name: /Clínica Cerca/ }).click();
+    await page.goto(page.url().replace(/#\/clinicas\/([^/?]+).*$/, '#/clinicas/$1/editar'));
+    await page.getByRole('button', { name: 'Agregar otro monto' }).click();
+    await page.getByLabel('Nombre del monto 2').fill('Anestesia');
+    await page.getByLabel('Monto bruto 2').fill('60000');
+    await expect(page.getByLabel('Nombre del monto habitual')).toHaveValue('Atención');
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await expectToast(page, 'Clínica guardada');
+    await tab(page, 'Pacientes');
+    await page.getByRole('link', { name: /Rocco/ }).click();
+    await page.getByRole('link', { name: 'Consulta', exact: true }).click();
+    const rate = page.getByLabel('Monto que paga la clínica');
+    await expect(rate.locator('option:checked')).toHaveText(/^Atención · \$\s?25\.000$/);
+    await rate.selectOption({ index: 1 });
+    await expect(rate.locator('option:checked')).toHaveText(/^Anestesia · /);
+    await shot(page, testInfo, 'monto-de-la-clinica');
   });
 
   await test.step('Cita en la clínica del paciente', async () => {

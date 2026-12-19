@@ -14,7 +14,16 @@ import { emptyToUndef } from '@/lib/objects';
 import { isValidEmail } from '@/lib/text';
 import type { LatLng } from '@/lib/geo';
 import { LocationPicker } from '@/features/routes/LocationPicker';
+import { newId } from '@/lib/ids';
+import { Plus, Trash2 } from 'lucide-react';
 import { CLINIC_COLORS, WEEKDAYS, clinicAddress } from './selectors';
+import { ratesOf } from './rates';
+
+interface RateDraft {
+  id: string;
+  name: string;
+  amount: string;
+}
 
 /** Orden de los días en el formulario: lunes a domingo. */
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -34,7 +43,11 @@ export function ClinicForm() {
   const [hoursNotes, setHoursNotes] = useState(existing?.hoursNotes ?? '');
   const [color, setColor] = useState(existing?.color ?? CLINIC_COLORS[tables.clinics.size % CLINIC_COLORS.length]);
   const [active, setActive] = useState(existing?.active ?? true);
-  const [fee, setFee] = useState(existing?.feePerConsultationCLP !== undefined ? String(existing.feePerConsultationCLP) : '');
+  const [rates, setRates] = useState<RateDraft[]>(() => {
+    const list = existing ? ratesOf(existing) : [];
+    return list.length ? list.map((r) => ({ id: r.id === 'default' ? newId() : r.id, name: r.name, amount: String(r.amountCLP) })) : [{ id: newId(), name: 'Atención', amount: '' }];
+  });
+  const setRate = (i: number, patch: Partial<RateDraft>) => setRates((cur) => cur.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [busy, setBusy] = useState(false);
 
@@ -55,6 +68,13 @@ export function ClinicForm() {
       toast.error('Revisa los horarios: la hora de cierre debe ser posterior a la de apertura.');
       return;
     }
+    const filled = rates
+      .filter((r) => r.amount.replace(/\D/g, ''))
+      .map((r, i) => ({ id: r.id, name: r.name.trim() || (i === 0 ? 'Atención' : ''), amountCLP: Number(r.amount.replace(/\D/g, '')) }));
+    if (filled.some((r) => !r.name)) {
+      toast.error('Ponle nombre a cada monto (por ejemplo: Control, Anestesia).');
+      return;
+    }
     setBusy(true);
     const data = {
       name: name.trim(),
@@ -69,7 +89,8 @@ export function ClinicForm() {
       hours,
       hoursNotes: emptyToUndef(hoursNotes),
       color,
-      feePerConsultationCLP: fee ? Number(fee.replace(/\D/g, '')) : undefined,
+      feePerConsultationCLP: filled[0]?.amountCLP,
+      rates: filled.length ? filled : undefined,
       active,
       notes: emptyToUndef(notes),
     };
@@ -166,10 +187,28 @@ export function ClinicForm() {
         </Section>
 
         <Section title="Pago" description="Cuánto te paga esta clínica por cada atención. Con eso la app suma lo que corresponde cobrar cada mes con tu boleta de honorarios.">
-          <Card>
-            <Field label="Monto bruto por atención" hint="Antes de la retención de la boleta.">
-              <MoneyInput value={fee} onChange={setFee} />
-            </Field>
+          <Card className="space-y-4">
+            {rates.map((r, i) => (
+              <div key={r.id} className={i > 0 ? 'space-y-2 border-t border-sand-200 pt-3' : 'space-y-2'}>
+                {(rates.length > 1 || i > 0) && (
+                  <Field label={i === 0 ? 'Nombre del monto habitual' : `Nombre del monto ${i + 1}`} hint={i === 0 ? 'Se usa cuando no eliges otro.' : 'Por ejemplo: Control, Anestesia cirugía mayor.'}>
+                    <TextInput value={r.name} onChange={(e) => setRate(i, { name: e.target.value })} maxLength={120} />
+                  </Field>
+                )}
+                <div className="flex items-end gap-2">
+                  <Field label={i === 0 ? 'Monto bruto por atención' : `Monto bruto ${i + 1}`} hint={i === 0 ? 'Antes de la retención de la boleta.' : undefined} className="flex-1">
+                    <MoneyInput value={r.amount} onChange={(v) => setRate(i, { amount: v })} />
+                  </Field>
+                  {i > 0 && (
+                    <Button variant="ghost" aria-label={`Quitar monto ${i + 1}`} icon={<Trash2 className="size-5" />} onClick={() => setRates((cur) => cur.filter((_, j) => j !== i))} />
+                  )}
+                </div>
+              </div>
+            ))}
+            <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => setRates((cur) => [...cur, { id: newId(), name: '', amount: '' }])}>
+              Agregar otro monto
+            </Button>
+            {rates.length > 1 && <p className="text-sm text-ink-500">Al iniciar cada consulta eliges cuál corresponde; también puedes cambiarlo después en «Cobro del mes».</p>}
           </Card>
         </Section>
 

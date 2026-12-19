@@ -64,6 +64,7 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   contraseña. Al abrir la app pasa por Google en silencio (`prompt=none`) si hay sincronización activa. CSP: `https://www.googleapis.com`.
   Pendiente: probarlo en el iPad (app instalada, redirección fuera de la app) y en Android.
 - Etapa 3: resumen diario de correos con Google Apps Script en la cuenta de la usuaria, sin IA y de solo lectura: hecho en `docs/resumen-correos/` (19-12-2026). Instalado en su cuenta el 19-12-2026 por Isaac (Asistencia rápida): ejecución correcta y activador diario `resumenDiario` creado; falta revisar el contenido del primer resumen real.
+- Varios montos por clínica (0.3.0): `clinics.rates` (el primero es el habitual y se copia en `feePerConsultationCLP`); cada consulta puede guardar `clinicRateId`, que es dato de cobro y puede cambiarse en una consulta finalizada sin enmienda (excepción en `guardLocked`). Idea de una amiga anestesista de Isaac.
 - Nefrología (0.2.0, `src/features/nephro/`): la profesional registra la etapa IRIS (tabla `renalStages`); la app no la calcula
   porque los rangos IRIS cambian (revisión 2026 sin confirmar). Si ella pide cálculo automático, que confirme los rangos vigentes.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.

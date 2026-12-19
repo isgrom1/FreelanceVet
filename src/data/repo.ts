@@ -233,6 +233,8 @@ function guardLocked(table: TableName, before: Record<string, unknown>, after: R
   const allow = (keys: string[]) => changed.every((k) => keys.includes(k));
 
   if (table === 'consultations' && before.status === 'final') {
+    // El monto que paga la clínica es un dato de cobro: puede ajustarse sin enmendar la consulta.
+    if (allow(['clinicRateId'])) return;
     if (opts.amend) {
       if (!opts.reason?.trim()) throw new LockedRecordError('Indica el motivo de la corrección.');
       return;

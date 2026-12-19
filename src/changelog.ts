@@ -12,6 +12,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.3.0',
+    date: '2026-12-19',
+    items: [
+      'Cada clínica puede tener varios montos (por ejemplo: consulta, control, anestesia). Agrégalos en Clínicas › Editar › Pago.',
+      'Al iniciar una consulta eliges qué monto corresponde; si no eliges, se usa el habitual.',
+      'El cobro del mes suma cada atención con su monto, y en el detalle puedes cambiarlo aunque la consulta ya esté finalizada.',
+    ],
+  },
+  {
     version: '0.2.0',
     date: '2026-12-19',
     items: [
