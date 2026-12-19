@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   ListTodo,
   Lock,
+  Mail,
   MessageSquarePlus,
   PawPrint,
   Pill,
@@ -41,7 +42,7 @@ import { lock } from '@/data/session';
 import { flushAll } from '@/lib/flush';
 import { APP_VERSION } from '@/lib/platform';
 import { useAiConfig } from '@/features/ai/aiKey';
-import { syncAvailable } from '@/features/sync/config';
+import { mailAvailable, syncAvailable } from '@/features/sync/config';
 import { FeedbackSheet } from './FeedbackSheet';
 import { apptWords, useWorkProfile } from '@/features/profile/profile';
 
@@ -66,6 +67,7 @@ export function MoreMenu() {
             <ListRow to="/preventivo" leading={<I><Syringe className="size-5" /></I>} title="Vacunas y desparasitaciones pendientes" />
             <ListRow to="/examenes" leading={<I><FlaskConical className="size-5" /></I>} title="Exámenes" />
             <ListRow to="/tareas" leading={<I><ListTodo className="size-5" /></I>} title="Tareas de seguimiento" />
+            {mailAvailable() && <ListRow to="/correo" leading={<I><Mail className="size-5" /></I>} title="Pendientes del correo" subtitle="Prueba · lee tu Gmail sin guardar nada" />}
             <ListRow to="/historial" leading={<I><History className="size-5" /></I>} title="Historial de cambios" />
           </List>
         </Section>

@@ -67,6 +67,14 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   contraseña. Al abrir la app pasa por Google en silencio (`prompt=none`) si hay sincronización activa. CSP: `https://www.googleapis.com`.
   Pendiente: probarlo en el iPad (app instalada, redirección fuera de la app) y en Android.
 - Etapa 3: resumen diario de correos con Google Apps Script en la cuenta de la usuaria, sin IA y de solo lectura: hecho en `docs/resumen-correos/` (19-12-2026). Instalado en su cuenta el 19-12-2026 por Isaac (Asistencia rápida): ejecución correcta y activador diario `resumenDiario` creado; falta revisar el contenido del primer resumen real.
+- Pendientes del correo (2.1.0, prueba autorizada por Isaac el 19-12-2026, primero con la cuenta de Pauli): `src/features/mail/`.
+  La app lee Gmail con el permiso restringido `gmail.readonly` (solo lectura), con un permiso aparte del de Drive (`<id>-mail-token`
+  en `sessionStorage`; nunca reemplaza al de Drive). Usa `https://www.googleapis.com/gmail/v1` (mismo dominio de la CSP). Detección sin IA
+  en el dispositivo (`detect.ts`, igual que el script de la etapa 3). **Lo leído no se guarda** (ni IndexedDB, ni Drive, ni respaldos) ni se
+  envía a nadie; `e2e/mail.spec.ts` lo comprueba. Nunca pedir permisos de envío o modificación de Gmail.
+  Límite de Google sin verificar: 100 personas en total y aviso "Google no verificó esta app". Para pasar de 100: verificación de
+  permisos restringidos (gratis) y, si Google no acepta la exención por procesar todo en el dispositivo, auditoría CASA anual
+  (≈ US$500–900 la básica); pagarla necesita autorización de Isaac.
 - Varios montos por clínica (0.3.0): `clinics.rates` (el primero es el habitual y se copia en `feePerConsultationCLP`); cada consulta puede guardar `clinicRateId`, que es dato de cobro y puede cambiarse en una consulta finalizada sin enmienda (excepción en `guardLocked`). Idea de una amiga anestesista de Isaac.
 - Nefrología (0.2.0, `src/features/nephro/`): la profesional registra la etapa IRIS (tabla `renalStages`); la app no la calcula
   porque los rangos IRIS cambian (revisión 2026 sin confirmar). Si ella pide cálculo automático, que confirme los rangos vigentes.
@@ -89,5 +97,6 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   - Novedades: `src/changelog.ts` tiene las de ambas apps; `apps: ['freelancevet'|'vetcasa']` indica dónde se muestra cada entrada.
     Las dos comparten la versión de `package.json` (DaniVet venía de 1.4.0, por eso se saltó a 2.0.0).
   - Pruebas: `e2e/domicilio.spec.ts` es el flujo de DaniVet y corre con `E2E_APP_ID=vetcasa`; el flujo de publicación lo prueba en cada push.
-  - El repositorio DaniVet compila este código en la versión fijada en su archivo `freelancevet.lock`.
+  - El 19-12-2026 DaniVet se integró del todo aquí (decisión de Isaac): su dirección solo muestra un aviso con el enlace a
+    FreelanceVet y ya no compila este código. Quien atiende a domicilio elige "Medicina general" y "A domicilio" al crear su cuenta.
 - Pendiente: E (selector de contexto, vista semanal), F (piloto).

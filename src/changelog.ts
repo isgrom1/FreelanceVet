@@ -18,6 +18,15 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.1.0',
+    date: '2026-12-19',
+    items: [
+      'En prueba: Más › Pendientes del correo. La app revisa tu Gmail y te muestra plazos, citas, pagos y pedidos con sus fechas, sin instalar nada.',
+      'Solo lee: no puede responder, borrar ni mover correos. Todo se analiza en tu dispositivo y no se guarda.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.0.0',
     date: '2026-12-19',
     items: [

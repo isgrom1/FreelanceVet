@@ -15,6 +15,16 @@ export const GOOGLE_CLIENT_ID: string =
 /** Permiso mínimo: la app solo ve los archivos que ella misma crea en el Drive de la profesional. */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
+/**
+ * Pendientes del correo (prueba autorizada por Isaac el 19-12-2026, primero con la cuenta de Pauli): solo lectura.
+ * Los correos se leen y analizan en el dispositivo; no se guardan ni se envían a ningún otro servicio.
+ */
+export const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
+
+export function mailAvailable(): boolean {
+  return syncAvailable();
+}
+
 export function syncAvailable(): boolean {
   return SERVICES.drive && GOOGLE_CLIENT_ID.length > 0;
 }

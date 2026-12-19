@@ -59,6 +59,7 @@ import { ProtocolsSettings } from '@/features/settings/ProtocolsSettings';
 import { TemplatesSettings } from '@/features/settings/TemplatesSettings';
 import { PaymentMethodsSettings } from '@/features/settings/PaymentMethodsSettings';
 import { AiSettings } from '@/features/settings/AiSettings';
+import { MailPage } from '@/features/mail/MailPage';
 import { DashboardSettings } from '@/features/settings/DashboardSettings';
 import { SecuritySettings } from '@/features/settings/SecuritySettings';
 import { BackupSettings } from '@/features/settings/BackupSettings';
@@ -287,6 +288,7 @@ function AppShell() {
         <Route path="/ajustes/pagos" element={<PaymentMethodsSettings />} />
         <Route path="/ajustes/inicio" element={<DashboardSettings />} />
         <Route path="/ajustes/ia" element={<AiSettings />} />
+        <Route path="/correo" element={<MailPage />} />
         <Route path="/ajustes/seguridad" element={<SecuritySettings />} />
         <Route path="/ajustes/respaldo" element={<BackupSettings />} />
         <Route path="/ajustes/sincronizacion" element={<SyncSettings />} />
