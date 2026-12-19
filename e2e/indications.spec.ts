@@ -61,6 +61,8 @@ test('indicaciones con formato para dos gatitos del mismo tutor', async ({ page 
     await care.fill('1. Tratamiento de diarrea líquida');
     await bar.getByRole('button', { name: 'Subtítulo' }).click();
     await expect(care).toHaveValue('## 1. Tratamiento de diarrea líquida');
+    // La barra devuelve el foco y el cursor al cuadro en el siguiente cuadro de animación: se espera antes de escribir.
+    await expect(care).toBeFocused();
     await select(care, '');
     await care.pressSequentially('\nOfrecer al día 50 gramos de pellet.');
     await select(care, '50 gramos', '50 gramos'.length);
@@ -151,6 +153,8 @@ test('indicaciones con formato para dos gatitos del mismo tutor', async ({ page 
     const text = page.getByRole('textbox', { name: /^Indicaciones/ });
     await text.fill('Desparasitación');
     await page.getByRole('toolbar', { name: 'Formato del texto' }).first().getByRole('button', { name: 'Subtítulo' }).click();
+    await expect(text).toHaveValue('## Desparasitación');
+    await expect(text).toBeFocused();
     await select(text, '');
     await text.pressSequentially('\nInterna y externa cada 15 días, por 4 dosis.');
     await page.getByRole('button', { name: 'Emitir' }).click();
