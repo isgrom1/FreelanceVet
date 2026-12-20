@@ -18,6 +18,16 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.6.0',
+    date: '2026-12-20',
+    items: [
+      'Nuevo para oftalmología: examen por ojo (derecho e izquierdo) con Schirmer, presión y fluoresceína, y gráficos de evolución.',
+      'Nuevo para endocrinología: curvas de glucosa en casa o en la clínica, con el valor más bajo, el más alto y la curva anterior al lado.',
+      'Actívalas en Más › Mi forma de trabajar. Los gráficos de anestesia se ven más grandes en el teléfono.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.5.0',
     date: '2026-12-20',
     items: [

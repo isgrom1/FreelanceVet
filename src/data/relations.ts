@@ -26,6 +26,8 @@ export const REFS: Partial<Record<TableName, Array<[path: string, target: TableN
   bloodPressures: [['patientId', 'patients']],
   respRates: [['patientId', 'patients']],
   dermExams: [['patientId', 'patients']],
+  eyeExams: [['patientId', 'patients']],
+  glucoseCurves: [['patientId', 'patients']],
   anesthesiaRecords: [
     ['patientId', 'patients'],
     ['clinicId', 'clinics'],

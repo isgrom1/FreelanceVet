@@ -1,7 +1,7 @@
 {
   "name": "freelancevet",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "VetCasa: aplicación web progresiva (PWA) para la gestión clínica de una médica veterinaria a domicilio. Datos cifrados en el dispositivo.",
   "type": "module",
   "license": "UNLICENSED",

@@ -81,6 +81,9 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
   Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
+- Oftalmología y Endocrinología (2.6.0, `src/features/eye/`, `src/features/endo/`): tablas `eyeExams` (OD/OI con Schirmer,
+  PIO y fluoresceína) y `glucoseCurves` (valores con hora; insulina como texto de ella). Solo cálculos simples (más bajo,
+  más alto, promedio); sin interpretar ni sugerir dosis.
 - Anestesia (2.5.0, `src/features/anesthesia/`): tabla `anesthesiaRecords` (lista de chequeo propia, ASA que elige ella,
   fármacos con dosis en texto escrito por ella, signos con hora «HH:MM», hitos y eventos, recuperación). Abierta → finalizada
   con adendas (misma excepción en `guardLocked` que imagenología); las finalizadas con clínica cuentan en `fees.ts`.

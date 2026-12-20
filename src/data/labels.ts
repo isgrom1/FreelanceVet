@@ -222,6 +222,8 @@ export const TABLE_LABEL: Record<string, string> = {
   respRates: 'Frecuencia respiratoria',
   dermExams: 'Control dermatológico',
   anesthesiaRecords: 'Ficha de anestesia',
+  eyeExams: 'Examen oftalmológico',
+  glucoseCurves: 'Curva de glucosa',
   imagingStudies: 'Estudio de imagen',
   appointments: 'Cita',
   consultations: 'Consulta',

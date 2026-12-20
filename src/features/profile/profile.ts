@@ -2,7 +2,7 @@ import { useSettings } from '@/data/hooks';
 import type { Settings, WorkProfile } from '@/data/schema';
 import { APP_ID } from '@/lib/identity';
 
-export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology';
+export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology' | 'ophthalmology' | 'endocrinology';
 
 /** Especialidades que se pueden elegir. Las que tienen `tools` traen herramientas propias. */
 export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
@@ -11,6 +11,8 @@ export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }
   { id: 'anesthesia', label: 'Anestesia', tools: 'Agrega la ficha de anestesia: lista de chequeo, ASA, hitos con la hora, temporizador de registros, monitoreo con gráfico, fármacos, PDF y cobro por clínica.' },
   { id: 'dermatology', label: 'Dermatología', tools: 'Agrega controles con mapa de zonas y lesiones, picazón según el tutor, escalas que apliques y fotos de cada zona comparadas con el control anterior.' },
   { id: 'cardiology', label: 'Cardiología', tools: 'Agrega la etapa ACVIM, el objetivo y el registro de frecuencia respiratoria en reposo (con contador), la presión arterial y las ecocardiografías.' },
+  { id: 'ophthalmology', label: 'Oftalmología', tools: 'Agrega exámenes por ojo (derecho e izquierdo) con Schirmer, presión intraocular y fluoresceína, y su evolución.' },
+  { id: 'endocrinology', label: 'Endocrinología', tools: 'Agrega curvas de glucosa (en casa o en la clínica) con gráfico, valor más bajo y más alto, y comparación entre curvas.' },
 ];
 
 /**

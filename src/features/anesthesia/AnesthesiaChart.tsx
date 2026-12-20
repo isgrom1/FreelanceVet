@@ -1,8 +1,8 @@
 import type { AnesthesiaVital } from '@/data/schema';
 import { byTime, minutesBetween } from './anesthesia';
 
-const W = 640;
-const H = 260;
+const W = 360;
+const H = 230;
 const M = { left: 40, right: 12, top: 12, bottom: 28 };
 
 /** Series del gráfico clásico de la ficha de anestesia (eje común de 0 a 200 o más). La temperatura va solo en la tabla. */

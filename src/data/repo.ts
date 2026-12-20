@@ -29,6 +29,8 @@ const AUDITED = new Set<TableName>([
   'respRates',
   'dermExams',
   'anesthesiaRecords',
+  'eyeExams',
+  'glucoseCurves',
   'imagingStudies',
   'appointments',
   'consultations',

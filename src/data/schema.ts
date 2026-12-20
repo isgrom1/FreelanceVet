@@ -540,6 +540,42 @@ export const anesthesiaRecordSchema = z.object({
 export type AnesthesiaRecord = z.infer<typeof anesthesiaRecordSchema>;
 export type AnesthesiaVital = AnesthesiaRecord['vitals'][number];
 
+/** Oftalmología: examen por ojo (derecho / izquierdo) con lo que mide la profesional. Sin valores por defecto. */
+const eyeSide = z.object({
+  /** Test de Schirmer (mm/min). */
+  stt: z.number().min(0).max(60).optional(),
+  /** Presión intraocular (mmHg). */
+  iop: z.number().min(0).max(100).optional(),
+  fluorescein: z.enum(['negative', 'positive']).optional(),
+  notes: short,
+});
+export const eyeExamSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  od: eyeSide,
+  oi: eyeSide,
+  /** Tonómetro usado (texto de ella). */
+  tonometer: short,
+  notes: text,
+});
+export type EyeExam = z.infer<typeof eyeExamSchema>;
+
+/** Endocrinología: curva de glucosa (en casa o en la clínica) con los valores que ingresa la profesional. */
+export const glucoseCurveSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  setting: z.enum(['home', 'clinic']),
+  /** Cómo se midió: glucómetro, sensor continuo, laboratorio (texto de ella). */
+  device: short,
+  points: z.array(z.object({ time: hhmm, value: z.number().min(0).max(2000) })).min(1).max(300),
+  /** Insulina y dosis tal como las indica ella (la app no sugiere dosis). */
+  insulin: short,
+  notes: text,
+});
+export type GlucoseCurve = z.infer<typeof glucoseCurveSchema>;
+
 /**
  * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
  * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
@@ -1215,6 +1251,8 @@ export const schemas = {
   respRates: respRateSchema,
   dermExams: dermExamSchema,
   anesthesiaRecords: anesthesiaRecordSchema,
+  eyeExams: eyeExamSchema,
+  glucoseCurves: glucoseCurveSchema,
   imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,
