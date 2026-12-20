@@ -18,6 +18,17 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.8.0',
+    date: '2026-12-20',
+    items: [
+      'Nuevo para odontología: odontograma de perro y gato con numeración Triadan; marcas los hallazgos y el estadio periodontal de cada pieza.',
+      'Nuevo para comportamiento: diario de incidentes con intensidad y desencadenantes, incidentes por mes y los desencadenantes más frecuentes.',
+      'Nuevo para exóticos: registro de manejo con temperatura, humedad, luz, alimentación y mudas, y su evolución.',
+      'Actívalas en Más › Mi forma de trabajar.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.7.0',
     date: '2026-12-20',
     items: [

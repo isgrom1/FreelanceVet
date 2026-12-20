@@ -79,7 +79,7 @@ usarlas dentro de la app hay que pedir permiso por escrito.
 
 1. Imagenología, fase 1 (sin DICOM). Hecho en 2.2.0.
 2. Cardiología (hecho en 2.3.0), Dermatología (hecho en 2.4.0) y Anestesia (hecho en 2.5.0).
-3. Oftalmología y Endocrinología (hecho en 2.6.0). Neurología, Oncología y Traumatología (hecho en 2.7.0). Imagenología fase 2 (DICOM) y el resto, idealmente validado con colegas de cada especialidad.
+3. Oftalmología y Endocrinología (hecho en 2.6.0). Neurología, Oncología y Traumatología (hecho en 2.7.0). Odontología, Comportamiento y Exóticos (hecho en 2.8.0). Imagenología fase 2 (DICOM) y lo que falte, idealmente validado con colegas de cada especialidad.
 
 ## Fuentes
 

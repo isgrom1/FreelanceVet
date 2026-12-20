@@ -2,7 +2,7 @@ import { useSettings } from '@/data/hooks';
 import type { Settings, WorkProfile } from '@/data/schema';
 import { APP_ID } from '@/lib/identity';
 
-export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology' | 'ophthalmology' | 'endocrinology' | 'neurology' | 'oncology' | 'orthopedics';
+export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology' | 'ophthalmology' | 'endocrinology' | 'neurology' | 'oncology' | 'orthopedics' | 'dentistry' | 'behavior' | 'exotics';
 
 /** Especialidades que se pueden elegir. Las que tienen `tools` traen herramientas propias. */
 export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
@@ -16,6 +16,9 @@ export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }
   { id: 'neurology', label: 'Neurología', tools: 'Agrega el diario de crisis (fecha, hora, duración, tipo y quién la vio), crisis por mes y días desde la última.' },
   { id: 'oncology', label: 'Oncología', tools: 'Agrega medidas de cada lesión con su cambio en el tiempo y los ciclos de tratamiento con los efectos adversos y el grado que eliges.' },
   { id: 'orthopedics', label: 'Traumatología y rehabilitación', tools: 'Agrega goniometría por articulación y lado, y el puntaje de las escalas que apliques, con su evolución.' },
+  { id: 'dentistry', label: 'Odontología', tools: 'Agrega odontogramas de perro y gato (numeración Triadan) con hallazgos y estadio periodontal por pieza, comparados con el anterior.' },
+  { id: 'behavior', label: 'Comportamiento', tools: 'Agrega el diario de incidentes con desencadenantes e intensidad, incidentes por mes y los desencadenantes más frecuentes.' },
+  { id: 'exotics', label: 'Exóticos y medicina felina', tools: 'Agrega el registro de manejo: temperatura y humedad del ambiente, luz, alimentación y mudas.' },
 ];
 
 /**

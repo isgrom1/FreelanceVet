@@ -48,6 +48,9 @@ import { GlucoseSection } from '@/features/endo/GlucoseSection';
 import { SeizureSection } from '@/features/neuro/SeizureSection';
 import { OncoSection } from '@/features/onco/OncoSection';
 import { OrthoSection } from '@/features/ortho/OrthoSection';
+import { DentalSection } from '@/features/dental/DentalSection';
+import { BehaviorSection } from '@/features/behavior/BehaviorSection';
+import { HusbandrySection } from '@/features/exotics/HusbandrySection';
 import { currentAcvim } from '@/features/cardio/cardio';
 import { hasSpecialty, profileOf } from '@/features/profile/profile';
 
@@ -221,6 +224,9 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
   const neuro = hasSpecialty(profileOf(settings), 'neurology');
   const onco = hasSpecialty(profileOf(settings), 'oncology');
   const ortho = hasSpecialty(profileOf(settings), 'orthopedics');
+  const dental = hasSpecialty(profileOf(settings), 'dentistry');
+  const behavior = hasSpecialty(profileOf(settings), 'behavior');
+  const exotics = hasSpecialty(profileOf(settings), 'exotics');
   const tables = useTables();
   const p = tables.patients.get(patientId)!;
   const species = tables.species.get(p.speciesId);
@@ -284,6 +290,9 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
       {neuro && <SeizureSection patientId={patientId} />}
       {onco && <OncoSection patientId={patientId} />}
       {ortho && <OrthoSection patientId={patientId} />}
+      {dental && <DentalSection patientId={patientId} />}
+      {behavior && <BehaviorSection patientId={patientId} />}
+      {exotics && <HusbandrySection patientId={patientId} />}
       <Section title="Problemas activos y crónicos">
         {problems.length === 0 ? (
           <p className="px-1 text-sm text-ink-500">Sin diagnósticos activos registrados.</p>

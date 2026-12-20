@@ -63,6 +63,7 @@ import { MailPage } from '@/features/mail/MailPage';
 import { StudyPage } from '@/features/imaging/StudyPage';
 import { StudyCompare } from '@/features/imaging/StudyCompare';
 import { DermExamPage } from '@/features/derm/DermExamPage';
+import { DentalPage } from '@/features/dental/DentalPage';
 import { AnesthesiaPage } from '@/features/anesthesia/AnesthesiaPage';
 import { AnesthesiaList } from '@/features/anesthesia/AnesthesiaSection';
 import { StudiesList } from '@/features/imaging/StudiesList';
@@ -299,6 +300,7 @@ function AppShell() {
         <Route path="/estudios/:id" element={<StudyPage />} />
         <Route path="/estudios/:id/comparar" element={<StudyCompare />} />
         <Route path="/dermatologia/:id" element={<DermExamPage />} />
+        <Route path="/odontologia/:id" element={<DentalPage />} />
         <Route path="/anestesias" element={<AnesthesiaList />} />
         <Route path="/anestesias/:id" element={<AnesthesiaPage />} />
         <Route path="/ajustes/seguridad" element={<SecuritySettings />} />

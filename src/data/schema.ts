@@ -631,6 +631,56 @@ export const orthoExamSchema = z.object({
 });
 export type OrthoExam = z.infer<typeof orthoExamSchema>;
 
+/** Odontología: odontograma (numeración Triadan) con hallazgos por pieza que marca la profesional. */
+export const dentalChartSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  dentition: z.enum(['dog', 'cat']),
+  teeth: z
+    .array(
+      z.object({
+        tooth: z.number().int().min(101).max(411),
+        findings: z.array(z.string().min(1).max(40)).max(20),
+        /** Estadio de enfermedad periodontal (0 a 4) que elige ella. */
+        perio: z.number().int().min(0).max(4).optional(),
+        note: short,
+      }),
+    )
+    .max(60),
+  notes: text,
+});
+export type DentalChart = z.infer<typeof dentalChartSchema>;
+
+/** Comportamiento: incidente con su contexto y desencadenantes. */
+export const behaviorIncidentSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  time: hhmm.optional(),
+  kind: z.string().trim().min(1).max(60),
+  intensity: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  triggers: z.array(z.string().trim().min(1).max(60)).max(20),
+  source: z.enum(['tutor', 'clinic']),
+  notes: text,
+});
+export type BehaviorIncident = z.infer<typeof behaviorIncidentSchema>;
+
+/** Exóticos: registro de manejo (ambiente, alimentación, mudas) que anota la profesional. */
+export const husbandryLogSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  tempMinC: z.number().min(-10).max(60).optional(),
+  tempMaxC: z.number().min(-10).max(60).optional(),
+  humidityPct: z.number().min(0).max(100).optional(),
+  lighting: short,
+  diet: short,
+  shedding: z.enum(['none', 'complete', 'incomplete']).optional(),
+  notes: text,
+});
+export type HusbandryLog = z.infer<typeof husbandryLogSchema>;
+
 /**
  * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
  * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
@@ -1312,6 +1362,9 @@ export const schemas = {
   tumorMeasures: tumorMeasureSchema,
   oncoCycles: oncoCycleSchema,
   orthoExams: orthoExamSchema,
+  dentalCharts: dentalChartSchema,
+  behaviorIncidents: behaviorIncidentSchema,
+  husbandryLogs: husbandryLogSchema,
   imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,
