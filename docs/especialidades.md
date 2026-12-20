@@ -77,8 +77,8 @@ usarlas dentro de la app hay que pedir permiso por escrito.
 
 ## Orden propuesto
 
-1. Imagenología, fase 1 (sin DICOM).
-2. Cardiología, Dermatología y Anestesia.
+1. Imagenología, fase 1 (sin DICOM). Hecho en 2.2.0.
+2. Cardiología (hecho en 2.3.0), Dermatología y Anestesia.
 3. Imagenología fase 2 (DICOM) y el resto, idealmente validado con colegas de cada especialidad.
 
 ## Fuentes

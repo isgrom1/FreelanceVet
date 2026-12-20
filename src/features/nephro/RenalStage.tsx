@@ -20,6 +20,7 @@ import { formatDate, todayISO } from "@/lib/dates";
 import { formatDecimal } from "@/lib/numbers";
 import { analyteDef } from "@/features/exams/analytes";
 import { examDate, examsWithValues } from "@/features/exams/trends";
+import { pressuresOf } from "@/features/cardio/cardio";
 
 /**
  * Nefrología: etapa IRIS que registra la profesional y los últimos valores renales registrados en exámenes.
@@ -113,8 +114,16 @@ function useLatestRenalValues(patientId: string) {
         break;
       }
     }
+    // Si hay una medición de presión registrada aparte (más reciente que la del examen), se muestra esa.
+    const bp = pressuresOf(tables, patientId)[0];
+    const i = out.findIndex((v) => v.code === "pas");
+    if (bp && (i < 0 || bp.date >= out[i].date)) {
+      const item = { code: "pas", name: analyteDef("pas")?.name ?? "Presión sistólica", text: `${bp.systolic} mmHg`, date: bp.date };
+      if (i < 0) out.push(item);
+      else out[i] = item;
+    }
     return out;
-  }, [tables.exams, patientId]);
+  }, [tables, patientId]);
 }
 
 export function RenalStageSection({ patientId }: { patientId: string }) {

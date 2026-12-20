@@ -415,6 +415,56 @@ export const renalStageSchema = z.object({
 export type RenalStage = z.infer<typeof renalStageSchema>;
 
 /**
+ * Cardiología: evaluación que registra la profesional. La etapa ACVIM la elige ella (la app no la calcula) y el objetivo
+ * de frecuencia respiratoria en reposo lo fija ella para ese paciente.
+ */
+export const acvimStage = z.enum(['A', 'B1', 'B2', 'C', 'D']);
+export type AcvimStage = z.infer<typeof acvimStage>;
+export const cardioStageSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  stage: acvimStage.optional(),
+  /** Enfermedad a la que corresponde la etapa (texto de ella: «Degeneración mixomatosa mitral», «Cardiomiopatía hipertrófica»…). */
+  disease: short,
+  /** Objetivo de frecuencia respiratoria en reposo (respiraciones por minuto) que ella fija. */
+  respRateTarget: z.number().int().min(5).max(120).optional(),
+  notes: text,
+});
+export type CardioStage = z.infer<typeof cardioStageSchema>;
+
+/** Presión arterial: lecturas sistólicas tal como se tomaron y el promedio que resulta (sin clasificar). */
+export const bloodPressureSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  /** Lecturas sistólicas en mmHg, en el orden en que se tomaron. */
+  readings: z.array(z.number().min(20).max(400)).min(1).max(15),
+  /** Si se descartó la primera lectura al promediar. */
+  discardFirst: z.boolean().optional(),
+  /** Promedio de las lecturas usadas (mmHg, redondeado). */
+  systolic: z.number().min(20).max(400),
+  diastolic: z.number().min(10).max(300).optional(),
+  method: z.enum(['doppler', 'oscillometric', 'hdo', 'other']).optional(),
+  /** Extremidad o cola, posición, manguito, estado del paciente. */
+  site: short,
+  cuff: short,
+  notes: text,
+});
+export type BloodPressure = z.infer<typeof bloodPressureSchema>;
+
+/** Frecuencia respiratoria en reposo o durmiendo, contada en la clínica o informada por el tutor. */
+export const respRateSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  rate: z.number().int().min(1).max(200),
+  source: z.enum(['tutor', 'clinic']),
+  notes: short,
+});
+export type RespRate = z.infer<typeof respRateSchema>;
+
+/**
  * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
  * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
  */
@@ -1081,6 +1131,9 @@ export const schemas = {
   patients: patientSchema,
   weights: weightSchema,
   renalStages: renalStageSchema,
+  cardioStages: cardioStageSchema,
+  bloodPressures: bloodPressureSchema,
+  respRates: respRateSchema,
   imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,

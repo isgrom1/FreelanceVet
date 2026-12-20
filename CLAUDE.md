@@ -81,6 +81,10 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
   Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
+- Cardiología (2.3.0, `src/features/cardio/`): tablas `cardioStages` (etapa ACVIM y objetivo de frecuencia respiratoria que
+  fija ella; nada se copia de la evaluación anterior), `bloodPressures` (lecturas sistólicas y promedio calculado, sin clasificar)
+  y `respRates` (contadas en la clínica con el contador o informadas por el tutor). La presión también se ve con Nefrología y la
+  sección de estudios de imagen con Cardiología (parte en ecocardiografía).
 - Nefrología (0.2.0, `src/features/nephro/`): la profesional registra la etapa IRIS (tabla `renalStages`); la app no la calcula
   porque los rangos IRIS cambian (revisión 2026 sin confirmar). Si ella pide cálculo automático, que confirme los rangos vigentes.
 - Los documentos de `docs/` vienen de DaniVet y falta adaptarlos.

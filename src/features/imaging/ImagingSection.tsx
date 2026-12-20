@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { hasSpecialty, useWorkProfile } from '@/features/profile/profile';
 import { useNavigate } from 'react-router-dom';
 import { ScanLine } from 'lucide-react';
 import { Button } from '@/components/Button';
@@ -88,7 +89,9 @@ export function NewStudySheet({ patientId, onClose }: { patientId: string; onClo
   const clinics = [...tables.clinics.values()]
     .filter((c) => c.active)
     .sort((a, b) => Number(!!patient?.clinicIds?.includes(b.id)) - Number(!!patient?.clinicIds?.includes(a.id)) || a.name.localeCompare(b.name, 'es'));
-  const [modality, setModality] = useState<ImagingModality>('abdominal_us');
+  // Quien hace cardiología sin imagenología parte en ecocardiografía.
+  const work = useWorkProfile();
+  const [modality, setModality] = useState<ImagingModality>(hasSpecialty(work, 'imaging') ? 'abdominal_us' : 'echo');
   const [date, setDate] = useState(todayISO());
   const [clinicId, setClinicId] = useState(() => clinics.find((c) => patient?.clinicIds?.includes(c.id))?.id ?? '');
   const clinic = clinicId ? tables.clinics.get(clinicId) : undefined;

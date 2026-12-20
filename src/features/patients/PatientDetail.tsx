@@ -39,6 +39,9 @@ import { pdf } from '@/pdf';
 import { LabTrends } from '@/features/exams/LabTrends';
 import { IrisBadge, RenalStageSection, renalStagesOf } from '@/features/nephro/RenalStage';
 import { ImagingSection } from '@/features/imaging/ImagingSection';
+import { AcvimBadge, CardioSection } from '@/features/cardio/CardioSection';
+import { PressureSection } from '@/features/cardio/PressureSection';
+import { currentAcvim } from '@/features/cardio/cardio';
 import { hasSpecialty, profileOf } from '@/features/profile/profile';
 
 const TABS = [
@@ -58,6 +61,7 @@ export function PatientDetail() {
   const tables = useTables();
   const settings = useSettings();
   const nephro = hasSpecialty(profileOf(settings), 'nephrology');
+  const cardio = hasSpecialty(profileOf(settings), 'cardiology');
   const patient = tables.patients.get(id);
   const [weightOpen, setWeightOpen] = useState(false);
 
@@ -98,6 +102,7 @@ export function PatientDetail() {
                 {patient.name}
                 {patient.status !== 'active' && <Badge tone={patient.status === 'deceased' ? 'danger' : 'neutral'}>{PATIENT_STATUS[patient.status]}</Badge>}
                 {nephro && <IrisBadge stage={renalStagesOf(tables, patient.id)[0]} />}
+                {cardio && <AcvimBadge stage={currentAcvim(tables, patient.id)} />}
                 {patient.demo && <Badge tone="accent">DEMO</Badge>}
               </p>
               <p className="text-sm text-ink-600">
@@ -201,6 +206,7 @@ function QuickAction({ to, onClick, icon, label, primary }: { to?: string; onCli
 function SummaryTab({ patientId, settings }: { patientId: string; settings: ReturnType<typeof useSettings> }) {
   const nephro = hasSpecialty(profileOf(settings), 'nephrology');
   const imaging = hasSpecialty(profileOf(settings), 'imaging');
+  const cardio = hasSpecialty(profileOf(settings), 'cardiology');
   const tables = useTables();
   const p = tables.patients.get(patientId)!;
   const species = tables.species.get(p.speciesId);
@@ -254,7 +260,9 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
         </Section>
       )}
       {nephro && <RenalStageSection patientId={patientId} />}
-      {imaging && <ImagingSection patientId={patientId} />}
+      {cardio && <CardioSection patientId={patientId} />}
+      {(cardio || nephro) && <PressureSection patientId={patientId} />}
+      {(imaging || cardio) && <ImagingSection patientId={patientId} />}
       <Section title="Problemas activos y crónicos">
         {problems.length === 0 ? (
           <p className="px-1 text-sm text-ink-500">Sin diagnósticos activos registrados.</p>

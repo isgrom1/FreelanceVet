@@ -44,7 +44,15 @@ function niceTicks(min: number, max: number, count = 4) {
   return { ticks, min: start, max: end, decimals };
 }
 
-export function LabChart({ points, unit, digits, label }: { points: ChartPoint[]; unit: string; digits: number; label: string }) {
+/** Textos alternativos para cuando la banda no es un rango de referencia (por ejemplo, un objetivo que fijó la profesional). */
+export interface ChartLabels {
+  band?: string;
+  out?: string;
+  high?: string;
+  inside?: string;
+}
+
+export function LabChart({ points, unit, digits, label, labels }: { points: ChartPoint[]; unit: string; digits: number; label: string; labels?: ChartLabels }) {
   const [sel, setSel] = useState<number | null>(null);
   const descId = useId();
   if (points.length < 2) return null;
@@ -90,7 +98,7 @@ export function LabChart({ points, unit, digits, label }: { points: ChartPoint[]
     e.preventDefault();
   };
   const p = sel !== null ? points[sel] : null;
-  const status = (q: ChartPoint) => (q.flag === 'high' ? 'Alto' : q.flag === 'low' ? 'Bajo' : q.flag === 'normal' ? 'Dentro del rango' : 'Sin rango informado');
+  const status = (q: ChartPoint) => (q.flag === 'high' ? (labels?.high ?? 'Alto') : q.flag === 'low' ? 'Bajo' : q.flag === 'normal' ? (labels?.inside ?? 'Dentro del rango') : 'Sin rango informado');
   const lastP = points[last];
   const summary = `${label}: ${points.length} valores entre el ${formatDate(points[0].date)} y el ${formatDate(lastP.date)}. Último: ${fmt(lastP.value)} ${unit} (${status(lastP).toLowerCase()}).`;
   return (
@@ -175,7 +183,7 @@ export function LabChart({ points, unit, digits, label }: { points: ChartPoint[]
           {hasBand && (
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block h-3 w-4 rounded-sm" style={{ background: `${SERIES}1a`, boxShadow: `inset 0 0 0 1px ${SERIES}33` }} aria-hidden />
-              Rango de referencia del informe
+              {labels?.band ?? 'Rango de referencia del informe'}
             </span>
           )}
           {hasOut && (
@@ -184,7 +192,7 @@ export function LabChart({ points, unit, digits, label }: { points: ChartPoint[]
                 <path d="M5,1 L10,10 L0,10 Z" fill={OUT} />
                 <path d="M17,11 L22,2 L12,2 Z" fill={OUT} />
               </svg>
-              Fuera del rango (alto / bajo)
+              {labels?.out ?? 'Fuera del rango (alto / bajo)'}
             </span>
           )}
         </figcaption>

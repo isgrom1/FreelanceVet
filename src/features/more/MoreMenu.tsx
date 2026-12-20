@@ -67,7 +67,7 @@ export function MoreMenu() {
             <ListRow to="/tutores" leading={<I><UsersRound className="size-5" /></I>} title="Tutores" />
             <ListRow to="/preventivo" leading={<I><Syringe className="size-5" /></I>} title="Vacunas y desparasitaciones pendientes" />
             <ListRow to="/examenes" leading={<I><FlaskConical className="size-5" /></I>} title="Exámenes" />
-            {hasSpecialty(work, 'imaging') && <ListRow to="/estudios" leading={<I><ScanLine className="size-5" /></I>} title="Estudios de imagen" subtitle="Informes, borradores por informar y comparación" />}
+            {(hasSpecialty(work, 'imaging') || hasSpecialty(work, 'cardiology')) && <ListRow to="/estudios" leading={<I><ScanLine className="size-5" /></I>} title="Estudios de imagen" subtitle="Informes, borradores por informar y comparación" />}
             <ListRow to="/tareas" leading={<I><ListTodo className="size-5" /></I>} title="Tareas de seguimiento" />
             {mailAvailable() && <ListRow to="/correo" leading={<I><Mail className="size-5" /></I>} title="Pendientes del correo" subtitle="Prueba · lee tu Gmail sin guardar nada" />}
             <ListRow to="/historial" leading={<I><History className="size-5" /></I>} title="Historial de cambios" />

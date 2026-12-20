@@ -18,6 +18,18 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.3.0',
+    date: '2026-12-20',
+    items: [
+      'Nuevo para cardiología: actívalo en Más › Mi forma de trabajar › Cardiología.',
+      'En la ficha: etapa ACVIM y objetivo de frecuencia respiratoria en reposo, que defines tú, y un contador para tocar en cada respiración.',
+      'Registra las frecuencias que cuenta el tutor en casa: la app marca las que pasan tu objetivo y muestra su gráfico.',
+      'Presión arterial con todas las lecturas: la app calcula el promedio (con o sin la primera) y grafica la evolución. También en Nefrología.',
+      'Ecocardiografías con informe, medidas y comparación desde la ficha del paciente.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.2.0',
     date: '2026-12-19',
     items: [

@@ -13,6 +13,8 @@ import { PatientAvatar } from '@/features/attachments/AttachmentViews';
 import { clinicsSorted } from '@/features/clinics/selectors';
 import { ClinicBadge } from '@/features/clinics/ClinicDot';
 import { IrisBadge, latestRenalStages } from '@/features/nephro/RenalStage';
+import { AcvimBadge } from '@/features/cardio/CardioSection';
+import { latestAcvim } from '@/features/cardio/cardio';
 import { hasSpecialty, useWorkProfile } from '@/features/profile/profile';
 
 export function PatientsList() {
@@ -50,7 +52,10 @@ export function PatientsList() {
     return m;
   }, [tables]);
 
-  const nephro = hasSpecialty(useWorkProfile(), 'nephrology');
+  const work = useWorkProfile();
+  const nephro = hasSpecialty(work, 'nephrology');
+  const cardio = hasSpecialty(work, 'cardiology');
+  const acvimByPatient = useMemo(() => (cardio ? latestAcvim(tables) : new Map<string, never>()), [tables, cardio]);
   const irisByPatient = useMemo(() => (nephro ? latestRenalStages(tables) : new Map<string, never>()), [tables, nephro]);
 
   const rows = useMemo(() => {
@@ -150,9 +155,10 @@ export function PatientsList() {
                   subtitle={`${patientSubtitle(tables, p)} · ${primaryTutor(tables, p)?.fullName ?? 'Sin tutor'}`}
                   trailing={lv ? <span className="text-xs">{formatDate(lv)}</span> : undefined}
                   meta={
-                    alerts.length || p.demo || p.status !== 'active' || irisByPatient.has(p.id) || (clinicsByPatient.get(p.id)?.size ?? 0) > 0 ? (
+                    alerts.length || p.demo || p.status !== 'active' || irisByPatient.has(p.id) || acvimByPatient.has(p.id) || (clinicsByPatient.get(p.id)?.size ?? 0) > 0 ? (
                       <>
                         <IrisBadge stage={irisByPatient.get(p.id)} />
+                        <AcvimBadge stage={acvimByPatient.get(p.id)} />
                         {[...(clinicsByPatient.get(p.id) ?? [])].map((cid) => (
                           <ClinicBadge key={cid} clinic={tables.clinics.get(cid)} />
                         ))}

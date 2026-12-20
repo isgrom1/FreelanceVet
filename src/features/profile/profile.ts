@@ -4,13 +4,13 @@ import { APP_ID } from '@/lib/identity';
 
 export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology';
 
-/** Especialidades que se pueden elegir. Nefrología (etapa IRIS) e Imagenología (estudios e informes) traen herramientas propias. */
+/** Especialidades que se pueden elegir. Las que tienen `tools` traen herramientas propias. */
 export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
-  { id: 'nephrology', label: 'Nefrología', tools: 'Agrega el registro de la etapa IRIS.' },
+  { id: 'nephrology', label: 'Nefrología', tools: 'Agrega el registro de la etapa IRIS y de la presión arterial.' },
   { id: 'imaging', label: 'Imagenología', tools: 'Agrega estudios de imagen con informe por plantilla, medidas, imágenes, comparación y PDF.' },
   { id: 'anesthesia', label: 'Anestesia' },
   { id: 'dermatology', label: 'Dermatología' },
-  { id: 'cardiology', label: 'Cardiología' },
+  { id: 'cardiology', label: 'Cardiología', tools: 'Agrega la etapa ACVIM, el objetivo y el registro de frecuencia respiratoria en reposo (con contador), la presión arterial y las ecocardiografías.' },
 ];
 
 /**
