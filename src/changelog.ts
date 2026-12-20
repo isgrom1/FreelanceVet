@@ -18,6 +18,17 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.4.0',
+    date: '2026-12-20',
+    items: [
+      'Nuevo para dermatología: actívalo en Más › Mi forma de trabajar › Dermatología.',
+      'Controles con zonas del cuerpo: toca cada zona y marca sus lesiones y la intensidad.',
+      'Picazón según el tutor (0 a 10) y el puntaje de las escalas que apliques, con gráficos de evolución.',
+      'Fotos por zona: la app muestra la foto de la misma zona del control anterior al lado de la nueva.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.3.0',
     date: '2026-12-20',
     items: [

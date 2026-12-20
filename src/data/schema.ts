@@ -465,6 +465,30 @@ export const respRateSchema = z.object({
 export type RespRate = z.infer<typeof respRateSchema>;
 
 /**
+ * Dermatología: control con las zonas afectadas (lesiones e intensidad que marca la profesional), la picazón que informa el
+ * tutor (0 a 10) y el puntaje de las escalas que ella aplique (solo nombre y puntaje: el texto de las escalas no se incluye).
+ */
+export const dermExamSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  zones: z
+    .array(
+      z.object({
+        zone: z.string().min(1).max(60),
+        grade: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+        lesions: z.array(z.string().min(1).max(60)).max(20),
+        note: short,
+      }),
+    )
+    .max(60),
+  pruritus: z.number().int().min(0).max(10).optional(),
+  scales: z.array(z.object({ name: z.string().trim().min(1).max(80), score: z.number().min(0).max(10000) })).max(10),
+  notes: text,
+});
+export type DermExam = z.infer<typeof dermExamSchema>;
+
+/**
  * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
  * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
  */
@@ -884,11 +908,14 @@ export type Exam = z.infer<typeof examSchema>;
 
 export const attachmentSchema = z.object({
   ...base,
-  ownerKind: z.enum(['patient', 'consultation', 'exam', 'document', 'profile', 'study']),
+  ownerKind: z.enum(['patient', 'consultation', 'exam', 'document', 'profile', 'study', 'derm']),
   patientId: optRef,
   consultationId: optRef,
   examId: optRef,
   studyId: optRef,
+  dermExamId: optRef,
+  /** Zona del cuerpo de la foto (dermatología), para compararla en el tiempo. */
+  dermZone: z.string().max(60).optional(),
   documentId: optRef,
   kind: z.enum(['photo', 'document', 'lab_result', 'signature', 'logo', 'other']),
   fileName: z.string().max(300),
@@ -1134,6 +1161,7 @@ export const schemas = {
   cardioStages: cardioStageSchema,
   bloodPressures: bloodPressureSchema,
   respRates: respRateSchema,
+  dermExams: dermExamSchema,
   imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,

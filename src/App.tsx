@@ -62,6 +62,7 @@ import { AiSettings } from '@/features/settings/AiSettings';
 import { MailPage } from '@/features/mail/MailPage';
 import { StudyPage } from '@/features/imaging/StudyPage';
 import { StudyCompare } from '@/features/imaging/StudyCompare';
+import { DermExamPage } from '@/features/derm/DermExamPage';
 import { StudiesList } from '@/features/imaging/StudiesList';
 import { DashboardSettings } from '@/features/settings/DashboardSettings';
 import { SecuritySettings } from '@/features/settings/SecuritySettings';
@@ -295,6 +296,7 @@ function AppShell() {
         <Route path="/estudios" element={<StudiesList />} />
         <Route path="/estudios/:id" element={<StudyPage />} />
         <Route path="/estudios/:id/comparar" element={<StudyCompare />} />
+        <Route path="/dermatologia/:id" element={<DermExamPage />} />
         <Route path="/ajustes/seguridad" element={<SecuritySettings />} />
         <Route path="/ajustes/respaldo" element={<BackupSettings />} />
         <Route path="/ajustes/sincronizacion" element={<SyncSettings />} />

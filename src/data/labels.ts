@@ -220,6 +220,7 @@ export const TABLE_LABEL: Record<string, string> = {
   cardioStages: 'Evaluación cardiológica',
   bloodPressures: 'Presión arterial',
   respRates: 'Frecuencia respiratoria',
+  dermExams: 'Control dermatológico',
   imagingStudies: 'Estudio de imagen',
   appointments: 'Cita',
   consultations: 'Consulta',

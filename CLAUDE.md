@@ -81,6 +81,9 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
   Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
+- Dermatología (2.4.0, `src/features/derm/`): tabla `dermExams` (zonas propias de la app con lesiones e intensidad 1-3,
+  picazón del tutor 0-10, escalas solo con nombre y puntaje); fotos en `attachments` con `dermExamId` y `dermZone` para
+  compararlas con el control anterior. Cada control parte vacío (el anterior solo se muestra como referencia).
 - Cardiología (2.3.0, `src/features/cardio/`): tablas `cardioStages` (etapa ACVIM y objetivo de frecuencia respiratoria que
   fija ella; nada se copia de la evaluación anterior), `bloodPressures` (lecturas sistólicas y promedio calculado, sin clasificar)
   y `respRates` (contadas en la clínica con el contador o informadas por el tutor). La presión también se ve con Nefrología y la
