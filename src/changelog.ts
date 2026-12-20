@@ -18,6 +18,17 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.7.0',
+    date: '2026-12-20',
+    items: [
+      'Nuevo para neurología: diario de crisis con duración, tipo y quién la vio, crisis por mes y días desde la última.',
+      'Nuevo para oncología: medidas de cada lesión con su cambio en el tiempo, y ciclos de tratamiento con efectos adversos y el grado que eliges.',
+      'Nuevo para traumatología y rehabilitación: goniometría por articulación y lado, y el puntaje de las escalas que apliques.',
+      'Actívalas en Más › Mi forma de trabajar.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.6.0',
     date: '2026-12-20',
     items: [

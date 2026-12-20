@@ -576,6 +576,61 @@ export const glucoseCurveSchema = z.object({
 });
 export type GlucoseCurve = z.infer<typeof glucoseCurveSchema>;
 
+/** Escala aplicada por la profesional: solo nombre y puntaje (el texto de las escalas publicadas no se incluye). */
+const scaleScore = z.object({ name: z.string().trim().min(1).max(80), score: z.number().min(0).max(10000) });
+
+/** Neurología: crisis registrada (por el tutor o en la clínica). El tipo lo indica ella. */
+export const seizureSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  time: hhmm.optional(),
+  durationSec: z.number().int().min(1).max(86400).optional(),
+  kind: z.enum(['generalized', 'focal', 'focal_to_generalized', 'unknown']).optional(),
+  /** Crisis en el mismo día (para registrar un grupo de crisis). */
+  count: z.number().int().min(1).max(100).optional(),
+  source: z.enum(['tutor', 'clinic']),
+  notes: text,
+});
+export type Seizure = z.infer<typeof seizureSchema>;
+
+/** Oncología: medida de una lesión (hasta 3 diámetros en mm). La respuesta no se clasifica: solo se calcula el cambio. */
+export const tumorMeasureSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  lesion: z.string().trim().min(1).max(120),
+  dims: z.array(z.number().min(0).max(2000)).min(1).max(3),
+  method: short,
+  notes: short,
+});
+export type TumorMeasure = z.infer<typeof tumorMeasureSchema>;
+
+/** Oncología: sesión o ciclo de tratamiento, con los efectos adversos y el grado que elige ella. */
+export const oncoCycleSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  protocol: z.string().trim().min(1).max(160),
+  cycle: z.number().int().min(1).max(200).optional(),
+  /** Fármacos y dosis tal como los escribe ella. */
+  treatment: text,
+  adverse: z.array(z.object({ effect: z.string().trim().min(1).max(120), grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]) })).max(30),
+  notes: text,
+});
+export type OncoCycle = z.infer<typeof oncoCycleSchema>;
+
+/** Traumatología y rehabilitación: goniometría por articulación y escalas aplicadas. */
+export const orthoExamSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  joints: z.array(z.object({ joint: z.string().min(1).max(60), side: z.enum(['L', 'R']), flexion: z.number().min(0).max(360).optional(), extension: z.number().min(0).max(360).optional() })).max(40),
+  scales: z.array(scaleScore).max(10),
+  notes: text,
+});
+export type OrthoExam = z.infer<typeof orthoExamSchema>;
+
 /**
  * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
  * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
@@ -1253,6 +1308,10 @@ export const schemas = {
   anesthesiaRecords: anesthesiaRecordSchema,
   eyeExams: eyeExamSchema,
   glucoseCurves: glucoseCurveSchema,
+  seizures: seizureSchema,
+  tumorMeasures: tumorMeasureSchema,
+  oncoCycles: oncoCycleSchema,
+  orthoExams: orthoExamSchema,
   imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,

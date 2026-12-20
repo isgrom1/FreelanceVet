@@ -81,6 +81,9 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
   Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
+- Neurología, Oncología y Traumatología (2.7.0, `src/features/neuro|onco|ortho/`): tablas `seizures`, `tumorMeasures`,
+  `oncoCycles` (efectos adversos con grado 1-5 que elige ella) y `orthoExams` (goniometría y escalas con nombre y puntaje).
+  Solo cálculos (crisis por mes, % de cambio del diámetro mayor, rango de movimiento); nunca clasificar la respuesta.
 - Oftalmología y Endocrinología (2.6.0, `src/features/eye/`, `src/features/endo/`): tablas `eyeExams` (OD/OI con Schirmer,
   PIO y fluoresceína) y `glucoseCurves` (valores con hora; insulina como texto de ella). Solo cálculos simples (más bajo,
   más alto, promedio); sin interpretar ni sugerir dosis.

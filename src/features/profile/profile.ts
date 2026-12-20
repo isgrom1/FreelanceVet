@@ -2,7 +2,7 @@ import { useSettings } from '@/data/hooks';
 import type { Settings, WorkProfile } from '@/data/schema';
 import { APP_ID } from '@/lib/identity';
 
-export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology' | 'ophthalmology' | 'endocrinology';
+export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' | 'cardiology' | 'ophthalmology' | 'endocrinology' | 'neurology' | 'oncology' | 'orthopedics';
 
 /** Especialidades que se pueden elegir. Las que tienen `tools` traen herramientas propias. */
 export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
@@ -13,6 +13,9 @@ export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }
   { id: 'cardiology', label: 'Cardiología', tools: 'Agrega la etapa ACVIM, el objetivo y el registro de frecuencia respiratoria en reposo (con contador), la presión arterial y las ecocardiografías.' },
   { id: 'ophthalmology', label: 'Oftalmología', tools: 'Agrega exámenes por ojo (derecho e izquierdo) con Schirmer, presión intraocular y fluoresceína, y su evolución.' },
   { id: 'endocrinology', label: 'Endocrinología', tools: 'Agrega curvas de glucosa (en casa o en la clínica) con gráfico, valor más bajo y más alto, y comparación entre curvas.' },
+  { id: 'neurology', label: 'Neurología', tools: 'Agrega el diario de crisis (fecha, hora, duración, tipo y quién la vio), crisis por mes y días desde la última.' },
+  { id: 'oncology', label: 'Oncología', tools: 'Agrega medidas de cada lesión con su cambio en el tiempo y los ciclos de tratamiento con los efectos adversos y el grado que eliges.' },
+  { id: 'orthopedics', label: 'Traumatología y rehabilitación', tools: 'Agrega goniometría por articulación y lado, y el puntaje de las escalas que apliques, con su evolución.' },
 ];
 
 /**
