@@ -80,7 +80,7 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   paciente con modalidad, secciones, medidas, conclusión, adendas); plantillas en `templates.ts` solo con nombres y unidades,
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
-  Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
+  Fase 2 (DICOM): en pausa por decisión de Isaac (20-12-2026) hasta que un ecografista tome el área; no empezarla antes.
 - Odontología, Comportamiento y Exóticos (2.8.0, `src/features/dental|behavior|exotics/`): tablas `dentalCharts` (odontograma
   Triadan, hallazgos y estadio periodontal 0-4 por pieza que elige ella; cada odontograma nuevo parte vacío), `behaviorIncidents`
   y `husbandryLogs` (sin rangos por especie). Solo conteos y series; nunca diagnosticar.
