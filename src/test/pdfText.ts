@@ -31,7 +31,7 @@ export function extractPdfText(bytes: Uint8Array): string {
       }
       out.push(s);
     }
-    re.lastIndex = end;
+    re.lastIndex = end + 'endstream'.length;
   }
   return out.join('\n');
 }

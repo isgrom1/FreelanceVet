@@ -8,7 +8,7 @@ export type Specialty = 'nephrology' | 'imaging' | 'anesthesia' | 'dermatology' 
 export const SPECIALTIES: Array<{ id: Specialty; label: string; tools?: string }> = [
   { id: 'nephrology', label: 'Nefrología', tools: 'Agrega el registro de la etapa IRIS y de la presión arterial.' },
   { id: 'imaging', label: 'Imagenología', tools: 'Agrega estudios de imagen con informe por plantilla, medidas, imágenes, comparación y PDF.' },
-  { id: 'anesthesia', label: 'Anestesia' },
+  { id: 'anesthesia', label: 'Anestesia', tools: 'Agrega la ficha de anestesia: lista de chequeo, ASA, hitos con la hora, temporizador de registros, monitoreo con gráfico, fármacos, PDF y cobro por clínica.' },
   { id: 'dermatology', label: 'Dermatología', tools: 'Agrega controles con mapa de zonas y lesiones, picazón según el tutor, escalas que apliques y fotos de cada zona comparadas con el control anterior.' },
   { id: 'cardiology', label: 'Cardiología', tools: 'Agrega la etapa ACVIM, el objetivo y el registro de frecuencia respiratoria en reposo (con contador), la presión arterial y las ecocardiografías.' },
 ];

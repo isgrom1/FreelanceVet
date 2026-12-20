@@ -704,3 +704,73 @@ export async function imagingStudyPdf(id: string): Promise<Blob> {
   await w.signature({ image: signature, name: profile?.fullName, lines: professionalLines(profile), caption: signature ? SIGNATURE_CAPTION : undefined });
   return w.finish();
 }
+
+/** Ficha de anestesia: identificación, lista de chequeo, hitos, fármacos, monitoreo, eventos, recuperación y adendas. */
+export async function anesthesiaPdf(id: string): Promise<Blob> {
+  const { CHECKLIST, EVENT_LABEL, VITALS, anesthesiaTitle, asaText, byTime, durations, formatDuration } = await import('@/features/anesthesia/anesthesia');
+  const r = getRecord('anesthesiaRecords', id);
+  if (!r) throw new UserError('Ficha no encontrada.');
+  const t = useDataStore.getState().tables;
+  const patient = getRecord('patients', r.patientId);
+  if (!patient) throw new UserError('Paciente no encontrado.');
+  const tutor = primaryTutor(t, patient);
+  const clinic = r.clinicId ? t.clinics.get(r.clinicId) : undefined;
+  const { profile, logo, signature } = await profileAssets();
+  const w = await PdfWriter.create({
+    paper: profile?.paperSize ?? 'letter',
+    title: 'Ficha de anestesia',
+    docTitle: 'Ficha de anestesia',
+    docSubtitle: `${anesthesiaTitle(r)} · ${formatDate(r.date)}${r.status === 'final' && r.finalizedAt ? ` · Finalizada el ${formatDate(localDateOf(r.finalizedAt))}` : ''}`,
+    profile,
+    logo,
+    watermark: r.status === 'open' ? 'BORRADOR' : undefined,
+    footerNote: footer(profile, 'Documento confidencial: contiene datos personales y clínicos.'),
+  });
+  const d = durations(r);
+  w.heading('Identificación');
+  w.keyValues([
+    ...patientRows(patient, tutor),
+    ['Clínica', clinic?.name],
+    ['Procedimiento', r.procedure],
+    ['Cirujano/a', r.surgeon],
+    ['Peso del día', r.weightKg !== undefined ? `${formatDecimal(r.weightKg, 2)} kg` : undefined],
+    ['ASA', asaText(r)],
+    ['Duración de la anestesia', d.anesthesia !== undefined ? formatDuration(d.anesthesia) : undefined],
+    ['Duración del procedimiento', d.procedure !== undefined ? formatDuration(d.procedure) : undefined],
+  ]);
+  w.heading('Lista de chequeo');
+  w.dataTable(['Punto', 'Revisado'], CHECKLIST.map((c) => [c.label, r.checklist.includes(c.key) ? 'Sí' : 'No']));
+  if (r.events.length) {
+    w.heading('Hitos y eventos');
+    w.dataTable(['Hora', 'Evento'], byTime(r.events).map((e) => [e.time, e.kind === 'other' ? (e.text ?? 'Evento') : EVENT_LABEL[e.kind]]));
+  }
+  if (r.drugs.length) {
+    w.heading('Fármacos');
+    w.dataTable(['Hora', 'Fármaco', 'Dosis', 'Vía'], byTime(r.drugs).map((x) => [x.time, x.name, x.dose ?? '—', x.route ?? '—']));
+  }
+  if (r.vitals.length) {
+    const cols = VITALS.filter((v) => r.vitals.some((x) => x[v.key] !== undefined));
+    const plain = (s: string) => s.replace('₂', '2');
+    w.heading('Monitoreo');
+    w.dataTable(
+      ['Hora', ...cols.map((c) => plain(c.short)), 'Obs.'],
+      byTime(r.vitals).map((v) => [v.time, ...cols.map((c) => (v[c.key] !== undefined ? formatDecimal(v[c.key] as number, c.decimals) : '—')), v.note ?? '']),
+      8.5,
+    );
+    w.text(`Unidades: ${cols.map((c) => `${plain(c.short)} ${c.unit}`).join(' · ')}.`);
+  }
+  if (r.recovery?.trim()) {
+    w.heading('Recuperación');
+    w.text(r.recovery);
+  }
+  if (r.notes?.trim()) {
+    w.heading('Notas');
+    w.text(r.notes);
+  }
+  for (const a of r.addenda ?? []) {
+    w.heading(`Adenda del ${formatDateTime(a.at)}`);
+    w.text(a.text);
+  }
+  await w.signature({ image: signature, name: profile?.fullName, lines: professionalLines(profile), caption: signature ? SIGNATURE_CAPTION : undefined });
+  return w.finish();
+}

@@ -81,6 +81,11 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
   Siguiente: fase 2 (DICOM) y las demás especialidades del documento.
+- Anestesia (2.5.0, `src/features/anesthesia/`): tabla `anesthesiaRecords` (lista de chequeo propia, ASA que elige ella,
+  fármacos con dosis en texto escrito por ella, signos con hora «HH:MM», hitos y eventos, recuperación). Abierta → finalizada
+  con adendas (misma excepción en `guardLocked` que imagenología); las finalizadas con clínica cuentan en `fees.ts`.
+  Temporizador sin notificaciones (solo vibración) y bloqueo de pantalla con Wake Lock si el navegador lo permite. PDF en
+  `anesthesiaPdf`. Nunca calcular ni sugerir dosis.
 - Dermatología (2.4.0, `src/features/derm/`): tabla `dermExams` (zonas propias de la app con lesiones e intensidad 1-3,
   picazón del tutor 0-10, escalas solo con nombre y puntaje); fotos en `attachments` con `dermExamId` y `dermZone` para
   compararlas con el control anterior. Cada control parte vacío (el anterior solo se muestra como referencia).

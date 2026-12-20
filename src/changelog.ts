@@ -18,6 +18,17 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.5.0',
+    date: '2026-12-20',
+    items: [
+      'Nuevo para anestesia: actívalo en Más › Mi forma de trabajar › Anestesia.',
+      'Ficha de anestesia desde el paciente: lista de chequeo, ASA, hitos con un toque (se guarda la hora) y fármacos con la dosis que escribes tú.',
+      'Temporizador que avisa cuándo toca registrar los signos (cada 5 o 10 minutos), gráfico de monitoreo y pantalla siempre encendida.',
+      'Ficha en PDF. Al finalizarla se suma al cobro del mes de la clínica con su propio monto.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.4.0',
     date: '2026-12-20',
     items: [

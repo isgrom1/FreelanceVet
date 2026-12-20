@@ -489,6 +489,58 @@ export const dermExamSchema = z.object({
 export type DermExam = z.infer<typeof dermExamSchema>;
 
 /**
+ * Anestesia: ficha del procedimiento. El ASA lo elige la profesional y las dosis las escribe ella (la app no calcula
+ * dosis). Los parámetros se registran a mano con la hora. Al finalizarla queda bloqueada: solo se agregan adendas (o se
+ * ajusta el monto de la clínica). Las horas son «HH:MM» del día del procedimiento.
+ */
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: 'Hora inválida' });
+const optNum = (min: number, max: number) => z.number().min(min).max(max).optional();
+export const anesthesiaEventKind = z.enum(['induction', 'intubation', 'surgery_start', 'surgery_end', 'extubation', 'other']);
+export const anesthesiaRecordSchema = z.object({
+  ...base,
+  patientId: ref,
+  date: isoDate,
+  clinicId: optRef,
+  clinicRateId: optRef,
+  procedure: short,
+  surgeon: short,
+  asa: z.enum(['1', '2', '3', '4', '5']).optional(),
+  emergency: z.boolean().optional(),
+  weightKg: optNum(0.01, 200),
+  /** Claves de la lista de chequeo marcadas. */
+  checklist: z.array(z.string().max(60)).max(40),
+  drugs: z.array(z.object({ id: z.string().min(1), time: hhmm, name: z.string().trim().min(1).max(120), dose: short, route: short })).max(200),
+  vitals: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        time: hhmm,
+        hr: optNum(0, 400),
+        rr: optNum(0, 200),
+        spo2: optNum(0, 100),
+        etco2: optNum(0, 200),
+        sys: optNum(0, 400),
+        map: optNum(0, 400),
+        dia: optNum(0, 400),
+        temp: optNum(20, 45),
+        agentPct: optNum(0, 10),
+        note: short,
+      }),
+    )
+    .max(400),
+  events: z.array(z.object({ id: z.string().min(1), time: hhmm, kind: anesthesiaEventKind, text: short })).max(200),
+  /** Minutos entre registros que pide el temporizador. */
+  intervalMin: z.union([z.literal(5), z.literal(10)]).optional(),
+  recovery: text,
+  notes: text,
+  status: z.enum(['open', 'final']),
+  finalizedAt: isoDateTime.optional(),
+  addenda: z.array(z.object({ at: isoDateTime, text: z.string().min(1).max(20000) })).optional(),
+});
+export type AnesthesiaRecord = z.infer<typeof anesthesiaRecordSchema>;
+export type AnesthesiaVital = AnesthesiaRecord['vitals'][number];
+
+/**
  * Imagenología: estudio de imagen con su informe. Las medidas las ingresa la profesional (la app no trae valores
  * normales). Al finalizarlo queda bloqueado: solo se agregan adendas (o se ajusta el monto de la clínica).
  */
@@ -1162,6 +1214,7 @@ export const schemas = {
   bloodPressures: bloodPressureSchema,
   respRates: respRateSchema,
   dermExams: dermExamSchema,
+  anesthesiaRecords: anesthesiaRecordSchema,
   imagingStudies: imagingStudySchema,
   appointments: appointmentSchema,
   consultations: consultationSchema,

@@ -42,6 +42,7 @@ import { ImagingSection } from '@/features/imaging/ImagingSection';
 import { AcvimBadge, CardioSection } from '@/features/cardio/CardioSection';
 import { PressureSection } from '@/features/cardio/PressureSection';
 import { DermSection } from '@/features/derm/DermSection';
+import { AnesthesiaSection } from '@/features/anesthesia/AnesthesiaSection';
 import { currentAcvim } from '@/features/cardio/cardio';
 import { hasSpecialty, profileOf } from '@/features/profile/profile';
 
@@ -209,6 +210,7 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
   const imaging = hasSpecialty(profileOf(settings), 'imaging');
   const cardio = hasSpecialty(profileOf(settings), 'cardiology');
   const derm = hasSpecialty(profileOf(settings), 'dermatology');
+  const anesthesia = hasSpecialty(profileOf(settings), 'anesthesia');
   const tables = useTables();
   const p = tables.patients.get(patientId)!;
   const species = tables.species.get(p.speciesId);
@@ -266,6 +268,7 @@ function SummaryTab({ patientId, settings }: { patientId: string; settings: Retu
       {(cardio || nephro) && <PressureSection patientId={patientId} />}
       {(imaging || cardio) && <ImagingSection patientId={patientId} />}
       {derm && <DermSection patientId={patientId} />}
+      {anesthesia && <AnesthesiaSection patientId={patientId} />}
       <Section title="Problemas activos y crónicos">
         {problems.length === 0 ? (
           <p className="px-1 text-sm text-ink-500">Sin diagnósticos activos registrados.</p>

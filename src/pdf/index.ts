@@ -10,5 +10,6 @@ export const pdf = {
   budget: async (id: string) => (await load()).budgetPdf(id),
   receipt: async (chargeId: string) => (await load()).receiptPdf(chargeId),
   imagingStudy: async (id: string) => (await load()).imagingStudyPdf(id),
+  anesthesia: async (id: string) => (await load()).anesthesiaPdf(id),
   patientHistory: async (patientId: string) => (await load()).patientHistoryPdf(patientId),
 };
