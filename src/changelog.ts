@@ -18,6 +18,18 @@ export interface Release {
 const ALL_RELEASES: Release[] = [
   {
     apps: ['freelancevet'],
+    version: '2.9.0',
+    date: '2026-12-22',
+    items: [
+      'Estudios de imagen: mesa de trabajo con pendientes, prioritarios, atrasados y entregados hoy, filtros por estado y buscador por paciente, tutor, clínica o folio.',
+      'Cada estudio tiene folio, prioridad (urgente, prioritario o normal), plazo de entrega y estado: solicitud, en proceso, entregado, rechazado o cancelado.',
+      'En radiografías marcas las proyecciones (LLD, VD y otras).',
+      'Eliges qué imágenes van en el PDF, y si agregas una adenda el PDF pasa a la versión siguiente.',
+      'Antes de finalizar te avisa si falta tu firma o tus datos profesionales.',
+    ],
+  },
+  {
+    apps: ['freelancevet'],
     version: '2.8.0',
     date: '2026-12-20',
     items: [

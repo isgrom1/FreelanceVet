@@ -80,6 +80,11 @@ Isaac (dueño del repositorio) pide los cambios en lenguaje natural, a veces ree
   paciente con modalidad, secciones, medidas, conclusión, adendas); plantillas en `templates.ts` solo con nombres y unidades,
   **nunca valores normales**; frases frecuentes por sección en `settings.imagingPhrases`; un informe finalizado solo cambia con
   adendas (excepción en `guardLocked`, igual que `clinicRateId`); los estudios finalizados con clínica cuentan en `fees.ts`.
+  Mesa de trabajo (2.9.0, idea tomada de la página pública de raxusvet, sin copiar código): campos opcionales `folio` (correlativo
+  IM-0001; puede repetirse si dos equipos crean estudios sin sincronizar), `priority`, `dueDate`, `stage` (solicitud, en proceso,
+  rechazado, cancelado; finalizado = entregado), `projections` (radiografía) y `pdfExclude` (imágenes fuera del PDF, solo en borrador).
+  La versión del PDF es 1 + número de adendas. Rechazados y cancelados no cuentan en el cobro. Sin portal para clínicas ni correo
+  automático: necesitarían servidor y autorización de Isaac.
   Fase 2 (DICOM): en pausa por decisión de Isaac (20-12-2026) hasta que un ecografista tome el área; no empezarla antes.
 - Odontología, Comportamiento y Exóticos (2.8.0, `src/features/dental|behavior|exotics/`): tablas `dentalCharts` (odontograma
   Triadan, hallazgos y estadio periodontal 0-4 por pieza que elige ella; cada odontograma nuevo parte vacío), `behaviorIncidents`

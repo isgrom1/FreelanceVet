@@ -106,7 +106,15 @@ function Thumb({ a, onOpen }: { a: Attachment; onOpen: () => void }) {
   );
 }
 
-export function AttachmentGrid({ items, emptyText = 'Sin archivos adjuntos.' }: { items: Attachment[]; emptyText?: string }) {
+/** Selección por archivo debajo de cada miniatura (p. ej. qué imágenes van en el PDF). Solo para imágenes. */
+export interface GridSelect {
+  isOn: (a: Attachment) => boolean;
+  toggle: (a: Attachment) => void;
+  onLabel: string;
+  offLabel: string;
+}
+
+export function AttachmentGrid({ items, emptyText = 'Sin archivos adjuntos.', select }: { items: Attachment[]; emptyText?: string; select?: GridSelect }) {
   const [open, setOpen] = useState<Attachment | null>(null);
   if (!items.length) return <p className="px-1 text-sm text-ink-500">{emptyText}</p>;
   return (
@@ -115,9 +123,28 @@ export function AttachmentGrid({ items, emptyText = 'Sin archivos adjuntos.' }: 
         {items
           .slice()
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-          .map((a) => (
-            <Thumb key={a.id} a={a} onOpen={() => setOpen(a)} />
-          ))}
+          .map((a, i) =>
+            select && a.mimeType.startsWith('image/') ? (
+              <div key={a.id} className="space-y-1">
+                <Thumb a={a} onOpen={() => setOpen(a)} />
+                <button
+                  type="button"
+                  aria-pressed={select.isOn(a)}
+                  aria-label={`${select.isOn(a) ? select.onLabel : select.offLabel}: ${a.caption || `imagen ${i + 1}`}`}
+                  onClick={() => select.toggle(a)}
+                  className={
+                    select.isOn(a)
+                      ? 'min-h-9 w-full rounded-lg border border-brand-600 bg-brand-50 px-1 text-xs font-semibold text-brand-800'
+                      : 'min-h-9 w-full rounded-lg border border-sand-300 bg-white px-1 text-xs font-semibold text-ink-500 line-through'
+                  }
+                >
+                  {select.isOn(a) ? select.onLabel : select.offLabel}
+                </button>
+              </div>
+            ) : (
+              <Thumb key={a.id} a={a} onOpen={() => setOpen(a)} />
+            ),
+          )}
       </div>
       {open && <AttachmentViewer a={open} onClose={() => setOpen(null)} />}
     </>

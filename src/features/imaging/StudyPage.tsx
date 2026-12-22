@@ -4,7 +4,7 @@ import { Columns2, FileText, Plus, Save, Trash2 } from 'lucide-react';
 import { PageHeader, Page } from '@/components/layout';
 import { Button, LinkButton } from '@/components/Button';
 import { Badge, Card, EmptyState, Notice, Section } from '@/components/Card';
-import { DateInput, DecimalInput, Field, TextArea, TextInput } from '@/components/form';
+import { DateInput, DecimalInput, Field, Segmented, TextArea, TextInput } from '@/components/form';
 import { PdfButton } from '@/components/PdfButton';
 import { Sheet, confirmDialog, promptDialog, toast } from '@/components/overlay';
 import { useTables } from '@/data/hooks';
@@ -12,6 +12,7 @@ import { update } from '@/data/repo';
 import { friendlyError } from '@/data/errors';
 import type { ImagingStudy } from '@/data/schema';
 import { formatDate, formatDateTime } from '@/lib/dates';
+import { cn } from '@/lib/cn';
 import { formatDecimal, parseDecimal } from '@/lib/numbers';
 import { registerFlush } from '@/lib/flush';
 import { newId } from '@/lib/ids';
@@ -19,7 +20,23 @@ import { safeFileName } from '@/lib/share';
 import { pdf } from '@/pdf';
 import { AttachmentGrid, AttachmentPicker } from '@/features/attachments/AttachmentViews';
 import { LabChart } from '@/features/exams/LabChart';
-import { addAddendum, deleteDraftStudy, finalizeStudy, measureSeries, previousStudy, studyAttachments } from './imaging';
+import {
+  PRIORITY_LABEL,
+  PROJECTIONS,
+  WORK_STATE_LABEL,
+  addAddendum,
+  deleteDraftStudy,
+  finalizeStudy,
+  formatFolio,
+  isOverdue,
+  isRx,
+  measureSeries,
+  missingForReport,
+  previousStudy,
+  reportVersion,
+  studyAttachments,
+  workState,
+} from './imaging';
 import { MODALITIES, measureSlots, studyTitle, type MeasureDef } from './templates';
 
 interface FormState {
@@ -34,6 +51,12 @@ interface FormState {
   extra: MeasureDef[];
   conclusion: string;
   recommendations: string;
+  priority: NonNullable<ImagingStudy['priority']>;
+  dueDate: string;
+  stage: NonNullable<ImagingStudy['stage']>;
+  stageNote: string;
+  projections: string[];
+  pdfExclude: string[];
 }
 
 function formOf(st: ImagingStudy): FormState {
@@ -49,6 +72,12 @@ function formOf(st: ImagingStudy): FormState {
     extra: st.measurements.filter((x) => !defs.some((d) => d.key === x.key)).map(({ key, label, unit }) => ({ key, label, unit })),
     conclusion: st.conclusion ?? '',
     recommendations: st.recommendations ?? '',
+    priority: st.priority ?? 'normal',
+    dueDate: st.dueDate ?? '',
+    stage: st.stage ?? 'in_progress',
+    stageNote: st.stageNote ?? '',
+    projections: st.projections ?? [],
+    pdfExclude: st.pdfExclude ?? [],
   };
 }
 
@@ -69,6 +98,12 @@ function changesOf(st: ImagingStudy, f: FormState): Partial<ImagingStudy> {
     measurements,
     conclusion: t(f.conclusion),
     recommendations: t(f.recommendations),
+    priority: f.priority === 'normal' ? undefined : f.priority,
+    dueDate: f.dueDate || undefined,
+    stage: f.stage === 'in_progress' ? undefined : f.stage,
+    stageNote: f.stage === 'rejected' || f.stage === 'cancelled' ? t(f.stageNote) : undefined,
+    projections: isRx(st.modality) && f.projections.length ? f.projections : undefined,
+    pdfExclude: f.pdfExclude.length ? f.pdfExclude : undefined,
   };
 }
 
@@ -93,7 +128,7 @@ export function StudyPage() {
 function StudyHeader({ st }: { st: ImagingStudy }) {
   const tables = useTables();
   const patient = tables.patients.get(st.patientId);
-  return <PageHeader title={studyTitle(st)} subtitle={[patient?.name, formatDate(st.date)].filter(Boolean).join(' · ')} back={`/pacientes/${st.patientId}`} />;
+  return <PageHeader title={studyTitle(st)} subtitle={[formatFolio(st.folio), patient?.name, formatDate(st.date)].filter(Boolean).join(' · ')} back={`/pacientes/${st.patientId}`} />;
 }
 
 function StudyActions({ st }: { st: ImagingStudy }) {
@@ -104,7 +139,7 @@ function StudyActions({ st }: { st: ImagingStudy }) {
     <div className="flex flex-wrap gap-2">
       <PdfButton
         make={() => pdf.imagingStudy(st.id)}
-        fileName={`informe-${safeFileName(studyTitle(st))}-${safeFileName(patient?.name ?? 'paciente')}-${st.date}.pdf`}
+        fileName={`informe-${[formatFolio(st.folio), safeFileName(studyTitle(st)), safeFileName(patient?.name ?? 'paciente'), st.date, reportVersion(st) > 1 ? `v${reportVersion(st)}` : undefined].filter(Boolean).join('-')}.pdf`}
         label={st.status === 'draft' ? 'Vista previa del PDF' : 'Informe en PDF'}
         icon={<FileText className="size-4" />}
       />
@@ -117,12 +152,20 @@ function StudyActions({ st }: { st: ImagingStudy }) {
   );
 }
 
-function Photos({ st, editable }: { st: ImagingStudy; editable: boolean }) {
+function Photos({ st, editable, exclude, onToggle }: { st: ImagingStudy; editable: boolean; exclude?: string[]; onToggle?: (id: string) => void }) {
   const tables = useTables();
+  const out = new Set(exclude ?? st.pdfExclude ?? []);
   return (
-    <Section title="Imágenes y videos" description={editable ? 'Capturas del equipo o fotos de la pantalla. Se guardan cifradas.' : undefined}>
+    <Section
+      title="Imágenes y videos"
+      description={editable ? 'Capturas del equipo o fotos de la pantalla. Se guardan cifradas. Toca «En el PDF» para elegir cuáles van en el informe.' : out.size ? 'Las tachadas no van en el PDF.' : undefined}
+    >
       <Card className="space-y-3">
-        <AttachmentGrid items={studyAttachments(tables, st.id)} emptyText="Sin imágenes." />
+        <AttachmentGrid
+          items={studyAttachments(tables, st.id)}
+          emptyText="Sin imágenes."
+          select={editable && onToggle ? { isOn: (a) => !out.has(a.id), toggle: (a) => onToggle(a.id), onLabel: 'En el PDF', offLabel: 'Fuera del PDF' } : undefined}
+        />
         {editable && <AttachmentPicker base={{ ownerKind: 'study', patientId: st.patientId, studyId: st.id }} label="Agregar imágenes" />}
       </Card>
     </Section>
@@ -161,6 +204,14 @@ function StudyEditor({ st }: { st: ImagingStudy }) {
   latest.current = f;
   const clinic = st.clinicId ? tables.clinics.get(st.clinicId) : undefined;
   const slots = useMemo(() => [...MODALITIES[st.modality].measures, ...f.extra], [st.modality, f.extra]);
+  const missing = missingForReport(tables.profile.get('profile'));
+  const projectionOptions = [...new Set([...PROJECTIONS, ...f.projections])];
+  const toggleProjection = (p: string) => set((cur) => ({ ...cur, projections: cur.projections.includes(p) ? cur.projections.filter((x) => x !== p) : [...cur.projections, p] }));
+  const addProjection = async () => {
+    const p = await promptDialog({ title: 'Agregar proyección', label: 'Abreviatura o nombre', required: true, confirmLabel: 'Agregar' });
+    const v = p?.trim().slice(0, 20);
+    if (v && !f.projections.includes(v)) set((cur) => ({ ...cur, projections: [...cur.projections, v] }));
+  };
 
   const save = async () => {
     if (!dirty.current) return;
@@ -226,10 +277,11 @@ function StudyEditor({ st }: { st: ImagingStudy }) {
 
   const finalize = async () => {
     await save();
+    if (f.stage === 'rejected' || f.stage === 'cancelled') return toast.info('Cambia el estado a «En proceso» para finalizar el informe.');
     const ok = await confirmDialog({
       title: 'Finalizar el informe',
-      message: 'Después de finalizar no se puede editar: para corregir o completar algo se agrega una adenda con fecha. Se suma al cobro del mes de la clínica que derivó.',
-      confirmLabel: 'Finalizar',
+      message: `${missing.length ? `Te falta ${listText(missing)} en tu perfil: el PDF saldrá sin eso. ` : ''}Después de finalizar no se puede editar: para corregir o completar algo se agrega una adenda con fecha. Se suma al cobro del mes de la clínica que derivó.`,
+      confirmLabel: missing.length ? 'Finalizar igual' : 'Finalizar',
     });
     if (!ok) return;
     try {
@@ -259,11 +311,45 @@ function StudyEditor({ st }: { st: ImagingStudy }) {
       <Page>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="warning">Borrador</Badge>
+          <WorkBadges st={{ ...st, ...changesOf(st, f) }} />
           <span className="text-sm text-ink-500" role="status">
             {saved ? 'Guardado automáticamente' : 'Guardando…'}
           </span>
         </div>
+        {missing.length > 0 && (
+          <Notice tone="warning">
+            Para emitir informes te falta {listText(missing)}.{' '}
+            <Link to="/ajustes/perfil" className="font-semibold underline">
+              Completar perfil
+            </Link>
+          </Notice>
+        )}
         <StudyActions st={st} />
+
+        <Section title="Solicitud">
+          <Card className="space-y-4">
+            <Field label="Estado">
+              <Segmented
+                name="Estado del estudio"
+                size="sm"
+                value={f.stage}
+                onChange={(stage) => set({ stage })}
+                options={(['requested', 'in_progress', 'rejected', 'cancelled'] as const).map((v) => ({ value: v, label: WORK_STATE_LABEL[v] }))}
+              />
+            </Field>
+            {(f.stage === 'rejected' || f.stage === 'cancelled') && (
+              <Field label={f.stage === 'rejected' ? 'Motivo del rechazo (opcional)' : 'Motivo de la cancelación (opcional)'}>
+                <TextInput value={f.stageNote} onChange={(e) => set({ stageNote: e.target.value })} placeholder="Ej.: imágenes sin calidad diagnóstica" />
+              </Field>
+            )}
+            <Field label="Prioridad">
+              <Segmented name="Prioridad" size="sm" value={f.priority} onChange={(priority) => set({ priority })} options={(['urgent', 'priority', 'normal'] as const).map((v) => ({ value: v, label: PRIORITY_LABEL[v] }))} />
+            </Field>
+            <Field label="Plazo de entrega (opcional)" hint="Fecha comprometida con la clínica. La mesa de trabajo avisa si se atrasa.">
+              <DateInput value={f.dueDate} onChange={(dueDate) => set({ dueDate: dueDate ?? '' })} min={f.date} />
+            </Field>
+          </Card>
+        </Section>
 
         <Section title="Datos del estudio">
           <Card className="space-y-3">
@@ -285,6 +371,29 @@ function StudyEditor({ st }: { st: ImagingStudy }) {
             <Field label="Contención o sedación">
               <TextInput value={f.restraint} onChange={(e) => set({ restraint: e.target.value })} placeholder="Ej.: sin sedación" />
             </Field>
+            {isRx(st.modality) && (
+              <Field label="Proyecciones">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Proyecciones">
+                  {projectionOptions.map((p) => {
+                    const on = f.projections.includes(p);
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggleProjection(p)}
+                        className={cn('min-h-9 rounded-xl border px-3 text-sm font-semibold', on ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-sand-300 bg-white text-ink-700')}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                  <button type="button" onClick={() => void addProjection()} className="min-h-9 rounded-xl border border-dashed border-sand-400 px-3 text-sm font-semibold text-ink-600">
+                    + Otra
+                  </button>
+                </div>
+              </Field>
+            )}
           </Card>
         </Section>
 
@@ -372,7 +481,7 @@ function StudyEditor({ st }: { st: ImagingStudy }) {
           </Card>
         </Section>
 
-        <Photos st={st} editable />
+        <Photos st={st} editable exclude={f.pdfExclude} onToggle={(id) => set((cur) => ({ ...cur, pdfExclude: cur.pdfExclude.includes(id) ? cur.pdfExclude.filter((x) => x !== id) : [...cur.pdfExclude, id] }))} />
         <Evolution st={st} />
 
         <div className="space-y-2">
@@ -452,13 +561,15 @@ function StudyView({ st }: { st: ImagingStudy }) {
       <StudyHeader st={st} />
       <Page>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="success">Informado</Badge>
+          <Badge tone="success">Entregado</Badge>
+          {reportVersion(st) > 1 && <Badge tone="info">Versión {reportVersion(st)}</Badge>}
           {st.finalizedAt && <span className="text-sm text-ink-500">el {formatDateTime(st.finalizedAt)}</span>}
         </div>
         <StudyActions st={st} />
         <Section title="Datos del estudio">
           <Card className="space-y-1 text-[15px] text-ink-800">
             {st.modality !== 'other' && <p>{MODALITIES[st.modality].label}</p>}
+            {st.projections?.length ? <p>Proyecciones: {st.projections.join(', ')}</p> : null}
             {clinic && (
               <p>
                 Clínica que deriva: <Link to={`/clinicas/${clinic.id}`} className="font-semibold text-brand-700 underline">{clinic.name}</Link>
@@ -520,7 +631,7 @@ function StudyView({ st }: { st: ImagingStudy }) {
                 <p className="whitespace-pre-line text-[15px] text-ink-800">{a.text}</p>
               </div>
             ))}
-            <Notice tone="info">El informe finalizado no se edita: las correcciones quedan como adenda con su fecha.</Notice>
+            <Notice tone="info">El informe finalizado no se edita: las correcciones quedan como adenda con su fecha, y el PDF pasa a la versión siguiente.</Notice>
             <Button variant="secondary" size="sm" icon={<Plus className="size-4" />} onClick={() => void addendum()}>
               Agregar adenda
             </Button>
@@ -529,6 +640,23 @@ function StudyView({ st }: { st: ImagingStudy }) {
         <Photos st={st} editable={false} />
         <Evolution st={st} />
       </Page>
+    </>
+  );
+}
+
+const listText = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
+
+/** Folio, prioridad, estado y plazo de un estudio (en la lista y en el informe). */
+export function WorkBadges({ st }: { st: ImagingStudy }) {
+  const ws = workState(st);
+  return (
+    <>
+      {st.priority === 'urgent' && <Badge tone="danger">Urgente</Badge>}
+      {st.priority === 'priority' && <Badge tone="warning">Prioritario</Badge>}
+      {ws !== 'in_progress' && ws !== 'delivered' && <Badge tone={ws === 'requested' ? 'info' : 'neutral'}>{WORK_STATE_LABEL[ws]}</Badge>}
+      {st.dueDate && ws !== 'delivered' && ws !== 'rejected' && ws !== 'cancelled' && (
+        <Badge tone={isOverdue(st) ? 'danger' : 'neutral'}>{isOverdue(st) ? `Atrasado: plazo ${formatDate(st.dueDate)}` : `Plazo ${formatDate(st.dueDate)}`}</Badge>
+      )}
     </>
   );
 }

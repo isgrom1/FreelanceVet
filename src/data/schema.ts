@@ -718,6 +718,19 @@ export const imagingStudySchema = z.object({
   finalizedAt: isoDateTime.optional(),
   /** Adendas posteriores a la finalización, en orden. */
   addenda: z.array(z.object({ at: isoDateTime, text: z.string().min(1).max(20000) })).optional(),
+  /** Folio correlativo del estudio (los creados antes de 2.9.0 no tienen). */
+  folio: z.number().int().min(1).max(999999).optional(),
+  /** Prioridad que indica la clínica o ella; sin valor: normal. */
+  priority: z.enum(['urgent', 'priority', 'normal']).optional(),
+  /** Plazo de entrega comprometido. */
+  dueDate: isoDate.optional(),
+  /** Etapa de un estudio sin finalizar; sin valor: en proceso. Finalizado = entregado. */
+  stage: z.enum(['requested', 'in_progress', 'rejected', 'cancelled']).optional(),
+  stageNote: short,
+  /** Proyecciones radiográficas (LLD, VD…). */
+  projections: z.array(z.string().trim().min(1).max(20)).max(20).optional(),
+  /** Imágenes que no van en el PDF (las nuevas van por defecto). */
+  pdfExclude: z.array(z.string().max(60)).max(200).optional(),
 });
 export type ImagingStudy = z.infer<typeof imagingStudySchema>;
 

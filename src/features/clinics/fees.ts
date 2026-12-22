@@ -46,7 +46,7 @@ export function clinicMonthFees(t: Tables, clinic: Clinic, month: string): Month
   const drafts = inMonth.filter((c) => c.status === 'draft');
   const studiesInMonth = [...t.imagingStudies.values()].filter((st) => st.clinicId === clinic.id && st.date.startsWith(month));
   const studies = studiesInMonth.filter((st) => st.status === 'final').sort((a, b) => a.date.localeCompare(b.date));
-  const draftStudies = studiesInMonth.filter((st) => st.status === 'draft');
+  const draftStudies = studiesInMonth.filter((st) => st.status === 'draft' && st.stage !== 'rejected' && st.stage !== 'cancelled');
   const anInMonth = [...t.anesthesiaRecords.values()].filter((a) => a.clinicId === clinic.id && a.date.startsWith(month));
   const anesthesias = anInMonth.filter((a) => a.status === 'final').sort((a, b) => a.date.localeCompare(b.date));
   const openAnesthesias = anInMonth.filter((a) => a.status === 'open');

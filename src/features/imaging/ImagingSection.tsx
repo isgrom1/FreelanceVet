@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ScanLine } from 'lucide-react';
 import { Button } from '@/components/Button';
 import { Badge, List, ListRow, Section } from '@/components/Card';
-import { DateInput, Field, Select } from '@/components/form';
+import { DateInput, Field, Segmented, Select, Switch } from '@/components/form';
 import { Sheet, toast } from '@/components/overlay';
 import { useTables } from '@/data/hooks';
 import { friendlyError } from '@/data/errors';
@@ -14,7 +14,7 @@ import { formatDate, todayISO } from '@/lib/dates';
 import { formatCLP } from '@/lib/numbers';
 import { cn } from '@/lib/cn';
 import { ratesOf } from '@/features/clinics/rates';
-import { createStudy, studiesOf } from './imaging';
+import { PRIORITY_LABEL, WORK_STATE_LABEL, createStudy, formatFolio, isOverdue, studiesOf, workState } from './imaging';
 import { MODALITIES, MODALITY_ORDER, studyTitle } from './templates';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -37,8 +37,11 @@ export function suggestedRate(clinic: Clinic | undefined, modality: ImagingModal
   return (best ?? rates[0]).id;
 }
 
+const STATE_TONE = { requested: 'info', in_progress: 'warning', delivered: 'success', rejected: 'neutral', cancelled: 'neutral' } as const;
+
 export function StudyRow({ st, tables, showPatient }: { st: ImagingStudy; tables: Tables; showPatient?: boolean }) {
   const clinic = st.clinicId ? tables.clinics.get(st.clinicId) : undefined;
+  const ws = workState(st);
   return (
     <ListRow
       to={`/estudios/${st.id}`}
@@ -48,8 +51,17 @@ export function StudyRow({ st, tables, showPatient }: { st: ImagingStudy; tables
         </span>
       }
       title={showPatient ? `${tables.patients.get(st.patientId)?.name ?? 'Paciente'} · ${studyTitle(st)}` : studyTitle(st)}
-      subtitle={[formatDate(st.date), clinic?.name].filter(Boolean).join(' · ')}
-      trailing={st.status === 'draft' ? <Badge tone="warning">Borrador</Badge> : <Badge tone="success">Informado</Badge>}
+      subtitle={[
+        formatFolio(st.folio),
+        formatDate(st.date),
+        clinic?.name,
+        st.projections?.length ? st.projections.join(', ') : undefined,
+        st.priority && st.priority !== 'normal' && ws !== 'delivered' ? PRIORITY_LABEL[st.priority] : undefined,
+        st.dueDate && (ws === 'requested' || ws === 'in_progress') ? (isOverdue(st) ? `atrasado (plazo ${formatDate(st.dueDate)})` : `plazo ${formatDate(st.dueDate)}`) : undefined,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      trailing={<Badge tone={STATE_TONE[ws]}>{WORK_STATE_LABEL[ws]}</Badge>}
     />
   );
 }
@@ -99,11 +111,14 @@ export function NewStudySheet({ patientId, onClose }: { patientId: string; onClo
   const [rateId, setRateId] = useState<string | undefined>(undefined);
   const effectiveRate = rateId && rates.some((r) => r.id === rateId) ? rateId : suggestedRate(clinic, modality);
   const [busy, setBusy] = useState(false);
+  const [priority, setPriority] = useState<NonNullable<ImagingStudy['priority']>>('normal');
+  const [dueDate, setDueDate] = useState('');
+  const [requested, setRequested] = useState(false);
 
   const create = async () => {
     setBusy(true);
     try {
-      const st = await createStudy({ patientId, modality, date, clinicId: clinicId || undefined, clinicRateId: rates.length > 1 ? effectiveRate : undefined });
+      const st = await createStudy({ patientId, modality, date, clinicId: clinicId || undefined, clinicRateId: rates.length > 1 ? effectiveRate : undefined, priority, dueDate, requested });
       onClose();
       navigate(`/estudios/${st.id}`);
     } catch (e) {
@@ -119,7 +134,7 @@ export function NewStudySheet({ patientId, onClose }: { patientId: string; onClo
       title="Nuevo estudio de imagen"
       footer={
         <Button block size="lg" loading={busy} onClick={() => void create()}>
-          Crear y abrir el informe
+          {requested ? 'Registrar la solicitud' : 'Crear y abrir el informe'}
         </Button>
       }
     >
@@ -165,6 +180,13 @@ export function NewStudySheet({ patientId, onClose }: { patientId: string; onClo
             </Select>
           </Field>
         )}
+        <Field label="Prioridad">
+          <Segmented name="Prioridad" size="sm" value={priority} onChange={setPriority} options={(['urgent', 'priority', 'normal'] as const).map((v) => ({ value: v, label: PRIORITY_LABEL[v] }))} />
+        </Field>
+        <Field label="Plazo de entrega (opcional)">
+          <DateInput value={dueDate} onChange={(v) => setDueDate(v ?? '')} min={date} />
+        </Field>
+        <Switch checked={requested} onChange={setRequested} label="Es solo la solicitud" description="El estudio aún no se hace: queda en la mesa de trabajo como solicitud." />
       </div>
     </Sheet>
   );

@@ -58,9 +58,9 @@ test('imagenología: informe por plantilla, adendas, comparación, PDF y cobro',
 
   const finalize = async () => {
     await page.getByRole('button', { name: 'Finalizar informe' }).click();
-    await dialog(page, 'Finalizar el informe').getByRole('button', { name: 'Finalizar' }).click();
+    await dialog(page, 'Finalizar el informe').getByRole('button', { name: /^Finalizar/ }).click();
     await expectToast(page, 'Informe finalizado');
-    await expect(page.getByText('Informado', { exact: true })).toBeVisible();
+    await expect(page.getByText('Entregado', { exact: true })).toBeVisible();
   };
 
   await test.step('Primer estudio: hallazgos, frase frecuente, medida, imagen y finalización', async () => {
@@ -108,7 +108,7 @@ test('imagenología: informe por plantilla, adendas, comparación, PDF y cobro',
     await page.getByRole('button', { name: 'Informe en PDF' }).click();
     const ready = dialog(page, 'Documento listo');
     const file = await clickAndDownload(page, ready.getByRole('button', { name: 'Descargar' }), testInfo);
-    expect(file.name).toMatch(/^informe-Ecografia_abdominal-Kiara-\d{4}-\d{2}-\d{2}\.pdf$/i);
+    expect(file.name).toMatch(/^informe-IM-0002-Ecografia_abdominal-Kiara-\d{4}-\d{2}-\d{2}\.pdf$/i);
     const doc = await readPdf(file.bytes);
     for (const s of ['Ecografía abdominal', 'Kiara', 'Clínica Imagen', FINDING, '4,6 cm', '4,1 cm', 'Leve progresión.']) expect(doc.text).toContain(s);
   });
@@ -120,6 +120,7 @@ test('imagenología: informe por plantilla, adendas, comparación, PDF y cobro',
     await expect(page.getByTestId('month-fees')).toContainText('Ecografía abdominal (2 ×');
     await expect(page.getByTestId('month-fees')).toContainText('70.000');
     await menu(page, 'Estudios de imagen');
+    await page.getByRole('button', { name: /^Todos/ }).click();
     await expect(page.getByRole('link', { name: /Kiara · Ecografía abdominal/ })).toHaveCount(2);
   });
 

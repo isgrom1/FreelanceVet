@@ -631,7 +631,7 @@ export async function patientHistoryPdf(patientId: string): Promise<Blob> {
 /** Informe de un estudio de imagen, con sus medidas, la comparación con el estudio anterior y las imágenes. */
 export async function imagingStudyPdf(id: string): Promise<Blob> {
   const { MODALITIES, studyTitle, measureSlots } = await import('@/features/imaging/templates');
-  const { previousStudy, studyAttachments } = await import('@/features/imaging/imaging');
+  const { previousStudy, pdfAttachments, formatFolio, reportVersion } = await import('@/features/imaging/imaging');
   const st = getRecord('imagingStudies', id);
   if (!st) throw new UserError('Estudio no encontrado.');
   const t = useDataStore.getState().tables;
@@ -644,7 +644,14 @@ export async function imagingStudyPdf(id: string): Promise<Blob> {
     paper: profile?.paperSize ?? 'letter',
     title: `Informe de ${studyTitle(st).toLowerCase()}`,
     docTitle: studyTitle(st),
-    docSubtitle: `Estudio del ${formatDate(st.date)}${st.status === 'final' && st.finalizedAt ? ` · Informado el ${formatDate(localDateOf(st.finalizedAt))}` : ''}`,
+    docSubtitle: [
+      formatFolio(st.folio),
+      `Estudio del ${formatDate(st.date)}`,
+      st.status === 'final' && st.finalizedAt ? `Informado el ${formatDate(localDateOf(st.finalizedAt))}` : undefined,
+      reportVersion(st) > 1 ? `Versión ${reportVersion(st)}` : undefined,
+    ]
+      .filter(Boolean)
+      .join(' · '),
     profile,
     logo,
     watermark: st.status === 'draft' ? 'BORRADOR' : undefined,
@@ -655,8 +662,14 @@ export async function imagingStudyPdf(id: string): Promise<Blob> {
     ...patientRows(patient, tutor),
     ['Derivado por', [clinic?.name, st.referringVet].filter(Boolean).join(' · ') || undefined],
     ['Estudio', st.modality === 'other' ? undefined : MODALITIES[st.modality].label],
+    ['Proyecciones', st.projections?.length ? st.projections.join(', ') : undefined],
     ['Contención / sedación', st.restraint],
   ]);
+  const version = reportVersion(st);
+  if (version > 1) {
+    const last = st.addenda![st.addenda!.length - 1];
+    w.text(`Versión ${version}, del ${formatDateTime(last.at)}: reemplaza a la versión ${version - 1}. Incluye ${version === 2 ? 'una adenda' : `${version - 1} adendas`} al final del informe.`);
+  }
   if (st.reason?.trim()) {
     w.heading('Motivo del estudio');
     w.text(st.reason);
@@ -693,7 +706,7 @@ export async function imagingStudyPdf(id: string): Promise<Blob> {
     w.text(a.text);
   }
   const imgs: Array<{ bytes: Uint8Array; caption?: string }> = [];
-  for (const att of studyAttachments(t, st.id)) {
+  for (const att of pdfAttachments(t, st)) {
     const bytes = await imageBytes(att);
     if (bytes) imgs.push({ bytes, caption: att.caption });
   }
